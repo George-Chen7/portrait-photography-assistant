@@ -22,3 +22,18 @@ build/
 out/
 *.log
 ~$*
+
+# Android local configuration, signing and build outputs
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+
+# Local participant recordings and identity mappings
+/experiments/private/
