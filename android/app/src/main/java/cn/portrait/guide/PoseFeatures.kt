@@ -51,7 +51,8 @@ internal data class PoseFrame(
         require(if (status == PoseStatus.DETECTED) {
             landmarks.size == LANDMARK_COUNT && landmarks.withIndex().all { (i, p) ->
                 p.index == i && p.x.isFinite() && p.y.isFinite() && p.world?.finite != false &&
-                    listOf(p.visibility, p.presence, p.worldVisibility, p.worldPresence).all { it == null || it in 0f..1f }
+                    isProbability(p.visibility) && isProbability(p.presence) &&
+                    isProbability(p.worldVisibility) && isProbability(p.worldPresence)
             }
         } else landmarks.isEmpty()) { "姿态状态与关键点数据不一致" }
     }
@@ -60,6 +61,8 @@ internal data class PoseFrame(
     val mirrorPreview: Boolean get() = source == PoseSource.FRONT_CAMERA
     fun joints(): List<Joint> = landmarks.map { Joint(it.x, it.y, it.visible) }
 }
+
+private fun isProbability(value: Float?): Boolean = value == null || value in 0f..1f
 
 internal enum class PoseProblem(val message: String) {
     NONE(""),

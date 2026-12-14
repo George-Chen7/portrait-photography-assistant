@@ -4,7 +4,7 @@ import com.google.mediapipe.tasks.components.containers.Landmark
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
 
-internal const val POSE_MODEL_ID: String = "pose_lite.task / MediaPipe 0.10.32"
+internal const val POSE_MODEL_ID: String = "pose_lite.task SHA256 59929e1d1ee9 / MediaPipe 0.10.32"
 
 internal fun PoseLandmarkerResult.poseFrame(
     timeMs: Long, width: Int, height: Int, rotation: Int, source: PoseSource

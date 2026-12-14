@@ -11,7 +11,6 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import java.io.IOException
-import java.util.Locale
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -19,7 +18,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
+import android.view.Gravity
+import android.widget.AdapterView
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -35,6 +39,10 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.File
+import java.text.DateFormat
+import java.util.Date
+import java.util.UUID
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -57,11 +65,17 @@ class MainActivity : ComponentActivity() {
     private lateinit var referenceButton: ImageButton
     private lateinit var stats: TextView
     private lateinit var steps: TextView
+    private lateinit var recordingStatus: TextView
     private lateinit var speech: SpokenGuide
     private var reference: Reference? = null
     private var running: Boolean = false
     private var lastStats: Long = 0L
+    private var latest: Observation? = null
+    private var policy: GuidePolicy = GuidePolicy.FIXED
+    private var recordingActive: Boolean = false
+    private var recordingPending: Boolean = false
     private val store: ReferenceStore by lazy { ReferenceStore(applicationContext) }
+    private val records: PoseRecordStore by lazy { PoseRecordStore(File(filesDir, "pose-recordings")) }
     private val stalled: Runnable = Runnable {
         clearGuide()
         hint.text = "等待相机画面"
@@ -92,14 +106,13 @@ class MainActivity : ComponentActivity() {
         referenceButton = findViewById(R.id.reference)
         stats = findViewById(R.id.stats)
         steps = findViewById(R.id.steps)
+        recordingStatus = findViewById(R.id.recording_status)
         speech = SpokenGuide(this, findViewById(R.id.sound))
         findViewById<Button>(R.id.bones).setOnClickListener { button ->
             overlay.visibility = if (overlay.visibility == View.VISIBLE) View.INVISIBLE else View.VISIBLE
             (button as Button).text = if (overlay.visibility == View.VISIBLE) "骨架 ✓" else "骨架"
         }
-        findViewById<Button>(R.id.debug).setOnClickListener {
-            stats.visibility = if (stats.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
+        findViewById<Button>(R.id.debug).setOnClickListener { showDeveloper() }
         referenceButton.setOnClickListener {
             val selected: Reference? = reference
             if (selected == null) picker.launch("image/*") else showReference(selected)
@@ -111,6 +124,89 @@ class MainActivity : ComponentActivity() {
             bindLens()
         }
         if (authorized()) startCamera() else request.launch(permissions)
+    }
+
+    private fun showDeveloper() {
+        val content: View = layoutInflater.inflate(R.layout.developer, null)
+        val advanced: CheckBox = content.findViewById(R.id.developer_stats)
+        val policies: Spinner = content.findViewById(R.id.developer_policy)
+        val record: Button = content.findViewById(R.id.developer_record)
+        val history: Button = content.findViewById(R.id.developer_history)
+        val dialog: AlertDialog = AlertDialog.Builder(this).setTitle(R.string.developer_title).setView(content)
+            .setPositiveButton(android.R.string.ok, null).create()
+        advanced.isChecked = stats.visibility == View.VISIBLE
+        advanced.setOnCheckedChangeListener { _, checked ->
+            stats.visibility = if (checked) View.VISIBLE else View.GONE
+            if (checked) latest?.let(::displayStats)
+        }
+        policies.adapter = guidePolicyAdapter(this)
+        policies.setSelection(policy.ordinal)
+        policies.isEnabled = !recordingActive && !recordingPending
+        policies.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, index: Int, id: Long) {
+                val picked: GuidePolicy = GuidePolicy.entries[index]
+                if (policy == picked || recordingActive || recordingPending) return
+                policy = picked
+                speech.reset()
+                analyzer?.let { active -> worker.execute { active.setPolicy(picked) } }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>): Unit = Unit
+        }
+        val alreadyRecording: Boolean = recordingActive
+        record.setText(if (alreadyRecording) R.string.stop_pose_record else R.string.start_pose_record)
+        record.isEnabled = analyzer != null && !recordingPending
+        record.setOnClickListener {
+            dialog.dismiss()
+            if (alreadyRecording) requestRecordingStop() else requestRecordingStart()
+        }
+        history.isEnabled = !recordingActive && !recordingPending
+        history.setOnClickListener {
+            dialog.dismiss()
+            showRecordHistory()
+        }
+        dialog.show()
+        dialog.window?.setGravity(Gravity.BOTTOM)
+    }
+
+    private fun requestRecordingStart() {
+        val active: PoseAnalyzer = analyzer ?: return
+        if (recordingActive || recordingPending) return
+        recordingPending = true
+        worker.execute { active.startRecording(records) }
+    }
+
+    private fun requestRecordingStop() {
+        val active: PoseAnalyzer = analyzer ?: return
+        if (!recordingActive || recordingPending) return
+        recordingPending = true
+        worker.execute(active::stopRecording)
+    }
+
+    private fun showRecordHistory() {
+        worker.execute {
+            try {
+                val sessions: List<File> = records.list()
+                ui.execute show@{
+                    if (!running || isDestroyed) return@show
+                    if (sessions.isEmpty()) {
+                        Toast.makeText(this, R.string.no_pose_records, Toast.LENGTH_SHORT).show()
+                        return@show
+                    }
+                    val format: DateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM)
+                    val labels: Array<String> = sessions.map { file ->
+                        "${format.format(Date(file.lastModified()))} · ${file.nameWithoutExtension.take(8)}"
+                    }.toTypedArray()
+                    AlertDialog.Builder(this).setTitle(R.string.open_pose_records).setItems(labels) { _, index ->
+                        val id: UUID = UUID.fromString(sessions[index].nameWithoutExtension)
+                        startActivity(Intent(this, ReplayActivity::class.java).putExtra(EXTRA_RECORD_ID, id.toString()))
+                    }.setNegativeButton(android.R.string.cancel, null).show()
+                }
+            } catch (error: IOException) {
+                Log.e("PoseRecording", "event=recording_list_failed", error)
+                ui.execute { if (running) Toast.makeText(this, error.message, Toast.LENGTH_LONG).show() }
+            }
+        }
     }
 
     private fun readReference(load: () -> Reference?) {
@@ -158,9 +254,10 @@ class MainActivity : ComponentActivity() {
             strokeWidth = copy.width * 0.006f
             strokeCap = Paint.Cap.ROUND
         }
+        val joints: List<Joint> = selected.points
         for ((i, j) in listOf(12 to 14, 14 to 16, 11 to 13, 13 to 15, 12 to 24, 11 to 23)) {
-            val a: Joint = selected.points[i]
-            val b: Joint = selected.points[j]
+            val a: Joint = joints[i]
+            val b: Joint = joints[j]
             if (!a.visible || !b.visible) continue
             canvas.drawLine(a.x * copy.width, a.y * copy.height, b.x * copy.width, b.y * copy.height, paint)
         }
@@ -178,6 +275,7 @@ class MainActivity : ComponentActivity() {
         hint.removeCallbacks(stalled)
         overlay.joints = emptyList()
         stats.text = ""
+        latest = null
         steps.text = ""
         speech.reset()
     }
@@ -186,14 +284,10 @@ class MainActivity : ComponentActivity() {
         hint.removeCallbacks(stalled)
         hint.postDelayed(stalled, 750L)
         overlay.joints = frame.joints
+        latest = frame
         if (hint.text != frame.output.message) hint.text = frame.output.message
         if (stats.visibility == View.VISIBLE && frame.started - lastStats >= 1200L) {
-            val marks: String = listOf("右肩" to 12, "右髋" to 24, "右腕" to 16, "右肘" to 14, "左腕" to 15)
-                .joinToString("  ") { (part, index) ->
-                    "$part ${if (frame.pose.landmarks.getOrNull(index)?.visible == true) "✓" else "–"}"
-                }
-            stats.text = String.format(Locale.ROOT, "%.1f FPS   %d ms", frame.fps, frame.inferenceMs) + "\n$marks"
-            lastStats = frame.started
+            displayStats(frame)
         }
         val progress: String = if (reference == null) "尚未选择参考图" else
             frame.output.differences.joinToString("   ") {
@@ -201,6 +295,11 @@ class MainActivity : ComponentActivity() {
             } + "    稳定 ${frame.output.holdPercent}%"
         if (steps.text != progress) steps.text = progress
         if (reference != null) speech.observe(frame.output)
+    }
+
+    private fun displayStats(frame: Observation) {
+        stats.text = observationText(frame.pose, frame.features, frame.output, frame.fps, frame.inferenceMs)
+        lastStats = frame.started
     }
 
     override fun onStart() {
@@ -212,6 +311,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         running = false
         releaseAnalysis()
+        if (::provider.isInitialized) provider.unbindAll()
         clearGuide()
         super.onStop()
     }
@@ -233,6 +333,9 @@ class MainActivity : ComponentActivity() {
 
     private fun releaseAnalysis() {
         generation++
+        recordingActive = false
+        recordingPending = false
+        if (::recordingStatus.isInitialized) recordingStatus.visibility = View.GONE
         analysis?.clearAnalyzer()
         analyzer?.let { worker.execute(it::close) }
         analyzer = null
@@ -253,9 +356,29 @@ class MainActivity : ComponentActivity() {
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
         val source: PoseSource = if (overlay.mirrored) PoseSource.FRONT_CAMERA else PoseSource.BACK_CAMERA
-        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target, source, GuidePolicy.FIXED) { observation ->
+        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target, source, policy, { update ->
             ui.execute {
-                if (current == generation && running && SystemClock.elapsedRealtime() - observation.started < 750L) {
+                if (current == generation) {
+                    recordingPending = false
+                    recordingActive = update.active
+                    recordingStatus.visibility = if (update.active) View.VISIBLE else View.GONE
+                }
+                if (running && !isDestroyed && (current == generation || !update.active)) {
+                    Toast.makeText(this, update.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, { problem ->
+            ui.execute {
+                if (current == generation && running) {
+                    releaseAnalysis()
+                    clearGuide()
+                    hint.text = problem
+                }
+            }
+        }) { observation ->
+            ui.execute {
+                if (current == generation && running && observation.policy == policy &&
+                    SystemClock.elapsedRealtime() - observation.started < 750L) {
                     display(observation)
                 }
             }

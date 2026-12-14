@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#101517" android:fitsSystemWindows="true">
+
+    <Button android:id="@+id/back_to_camera" style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content" android:layout_height="48dp"
+        android:text="@string/back_to_camera" />
+
+    <TextView android:id="@+id/replay_metadata" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:textSize="13sp" />
+
+    <Spinner android:id="@+id/replay_policy" android:layout_width="match_parent"
+        android:layout_height="48dp" android:spinnerMode="dropdown" />
+
+    <cn.portrait.guide.SkeletonView android:id="@+id/replay_skeleton"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:background="#08100E" />
+
+    <TextView android:id="@+id/replay_caption" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp" android:textColor="#ABFFDA" android:textSize="17sp" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="144dp">
+        <TextView android:id="@+id/replay_detail" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:textSize="13sp" />
+    </ScrollView>
+
+    <TextView android:id="@+id/replay_summary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingVertical="8dp"
+        android:textSize="13sp" />
+
+    <LinearLayout style="?android:attr/buttonBarStyle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp" android:orientation="horizontal">
+        <Button android:id="@+id/replay_play" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:text="@string/replay_play" android:enabled="false" />
+        <Button android:id="@+id/replay_pause" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:text="@string/replay_pause" android:enabled="false" />
+        <Button android:id="@+id/replay_restart" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:text="@string/replay_restart" />
+    </LinearLayout>
+</LinearLayout>
