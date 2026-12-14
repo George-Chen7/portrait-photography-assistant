@@ -16,26 +16,39 @@ internal data class Features(val wrist: Offset2, val elbow: Offset2, val left: O
 
 internal data class Measurement(val pose: Features?, val problem: String)
 
-// 正面单人，单位为肩中点到髋中点的长度，横轴指向人物自己的右侧。
+internal val TORSO_POINTS: List<Int> = listOf(11, 12, 23, 24)
+
+// Image distances are scaled by height before projection. Offsets use torso lengths.
+internal class TorsoPlane(
+    private val points: List<Joint>, private val aspect: Float,
+    val x: Float, val y: Float, val length2: Float
+) {
+    fun offset(i: Int, origin: Int): Offset2 {
+        val dx: Float = (points[i].x - points[origin].x) * aspect
+        val dy: Float = points[i].y - points[origin].y
+        return Offset2((dx * y - dy * x) / length2, (dx * x + dy * y) / length2)
+    }
+}
+
+internal fun torsoPlane(points: List<Joint>, aspect: Float): TorsoPlane? {
+    if (!aspect.isFinite() || aspect <= 0f || TORSO_POINTS.any { points.getOrNull(it)?.visible != true }) return null
+    val x: Float = ((points[11].x - points[23].x) * aspect + (points[12].x - points[24].x) * aspect) / 2
+    val y: Float = ((points[11].y - points[23].y) + (points[12].y - points[24].y)) / 2
+    val length2: Float = x * x + y * y
+    if (!length2.isFinite() || length2 < 0.01f || y >= 0f) return null
+    return TorsoPlane(points, aspect, x, y, length2)
+}
+
 internal fun measure(points: List<Joint>, aspect: Float): Measurement {
     if (points.isEmpty()) return Measurement(null, "请面向镜头，露出双臂和腰部")
-    if (listOf(11, 12, 23, 24).any { !points[it].visible }) return Measurement(null, "请露出双肩和腰部")
+    if (TORSO_POINTS.any { points.getOrNull(it)?.visible != true }) return Measurement(null, "请露出双肩和腰部")
     if (!points[16].visible) return Measurement(null, "请露出右手腕")
     if (!points[14].visible) return Measurement(null, "请露出右肘")
     if (!points[15].visible) return Measurement(null, "请露出左手腕")
 
-    fun dx(a: Int, b: Int): Float = (points[a].x - points[b].x) * aspect
-    fun dy(a: Int, b: Int): Float = points[a].y - points[b].y
-    val x: Float = (dx(11, 23) + dx(12, 24)) / 2
-    val y: Float = (dy(11, 23) + dy(12, 24)) / 2
-    val length2: Float = x * x + y * y
-    if (length2 < 0.01f || y >= 0f) return Measurement(null, "请靠近镜头，正面站立")
-    fun offset(i: Int, origin: Int): Offset2 = Offset2(
-        (dx(i, origin) * y - dy(i, origin) * x) / length2,
-        (dx(i, origin) * x + dy(i, origin) * y) / length2
-    )
-    if (offset(12, 11).out < 0.35f) return Measurement(null, "请正对镜头")
-    return Measurement(Features(offset(16, 24), offset(14, 12), offset(15, 23)), "")
+    val torso: TorsoPlane = torsoPlane(points, aspect) ?: return Measurement(null, "请靠近镜头，正面站立")
+    if (torso.offset(12, 11).out < 0.35f) return Measurement(null, "请正对镜头")
+    return Measurement(Features(torso.offset(16, 24), torso.offset(14, 12), torso.offset(15, 23)), "")
 }
 
 internal const val READY_MESSAGE: String = "手臂已到位，可以拍摄"

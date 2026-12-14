@@ -12,16 +12,10 @@ import com.google.mediapipe.framework.image.MPImage
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
-import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
-
-internal fun PoseLandmarkerResult.points(): List<Joint> = landmarks().firstOrNull().orEmpty().map {
-    Joint(it.x(), it.y(), it.visibility().orElse(0f) >= 0.65f &&
-        it.presence().orElse(0f) >= 0.65f && it.x() in 0f..1f && it.y() in 0f..1f)
-}
 
 internal fun detector(context: Context, mode: RunningMode): PoseLandmarker {
     val base: BaseOptions = BaseOptions.builder().setModelAssetPath("pose_lite.task").build()
@@ -30,7 +24,9 @@ internal fun detector(context: Context, mode: RunningMode): PoseLandmarker {
     return PoseLandmarker.createFromOptions(context, options)
 }
 
-internal data class Reference(val image: Bitmap, val points: List<Joint>, val target: Features)
+internal data class Reference(val image: Bitmap, val frame: PoseFrame, val target: Features) {
+    val points: List<Joint> get() = frame.joints()
+}
 
 internal class ReferenceStore(private val context: Context) {
     private val file: AtomicFile = AtomicFile(File(context.filesDir, "target.png"))
@@ -78,20 +74,21 @@ internal class ReferenceStore(private val context: Context) {
 
     private fun extract(image: Bitmap): Reference {
         val model: PoseLandmarker = detector(context, RunningMode.IMAGE)
-        val points: List<Joint> = try {
+        val frame: PoseFrame = try {
             val input: MPImage = BitmapImageBuilder(image.copy(Bitmap.Config.ARGB_8888, false)).build()
             try {
-                model.detect(input).points()
+                model.detect(input).poseFrame(0L, image.width, image.height, 0, PoseSource.REFERENCE)
             } finally {
                 input.close()
             }
         } finally {
             model.close()
         }
-        val result: Measurement = measure(points, image.width.toFloat() / image.height)
+        val features: PoseFeatures = extractPoseFeatures(frame)
+        val result: Measurement = features.armMeasurement()
         val target: Features = requireNotNull(result.pose) { "参考图需要调整：${result.problem}" }
         require(target.wrist.up in -0.15f..0.6f && target.wrist.out in -0.35f..0.55f &&
             target.elbow.out > 0.1f && target.left.up < 0f) { "请选择正面右手扶腰、右肘外展、左手下垂的照片" }
-        return Reference(image, points, target)
+        return Reference(image, frame, target)
     }
 }

@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import java.io.IOException
+import java.util.Locale
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -187,7 +188,11 @@ class MainActivity : ComponentActivity() {
         overlay.joints = frame.joints
         if (hint.text != frame.step.message) hint.text = frame.step.message
         if (stats.visibility == View.VISIBLE && frame.started - lastStats >= 1200L) {
-            stats.text = frame.stats
+            val marks: String = listOf("右肩" to 12, "右髋" to 24, "右腕" to 16, "右肘" to 14, "左腕" to 15)
+                .joinToString("  ") { (part, index) ->
+                    "$part ${if (frame.pose.landmarks.getOrNull(index)?.visible == true) "✓" else "–"}"
+                }
+            stats.text = String.format(Locale.ROOT, "%.1f FPS   %d ms", frame.fps, frame.inferenceMs) + "\n$marks"
             lastStats = frame.started
         }
         val done: Int = frame.step.done
@@ -248,7 +253,8 @@ class MainActivity : ComponentActivity() {
         val frames: ImageAnalysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
-        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target) { observation ->
+        val source: PoseSource = if (overlay.mirrored) PoseSource.FRONT_CAMERA else PoseSource.BACK_CAMERA
+        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target, source) { observation ->
             ui.execute {
                 if (current == generation && running && SystemClock.elapsedRealtime() - observation.started < 750L) {
                     display(observation)

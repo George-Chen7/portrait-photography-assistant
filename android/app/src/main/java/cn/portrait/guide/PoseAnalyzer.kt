@@ -10,13 +10,16 @@ import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.framework.image.MPImage
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
-import java.util.Locale
 
-internal data class Observation(val joints: List<Joint>, val step: Step, val stats: String, val started: Long)
+internal data class Observation(
+    val joints: List<Joint>, val step: Step, val pose: PoseFrame, val features: PoseFeatures,
+    val fps: Float, val inferenceMs: Long?, val started: Long
+)
 
 internal class PoseAnalyzer(
     private val context: Context,
     target: Features?,
+    private val source: PoseSource,
     private val publish: (Observation) -> Unit
 ) : ImageAnalysis.Analyzer {
     private var model: PoseLandmarker? = null
@@ -53,26 +56,26 @@ internal class PoseAnalyzer(
             val bitmap: Bitmap = image.cropRect.let {
                 Bitmap.createBitmap(image.toBitmap(), it.left, it.top, it.width(), it.height(), rotation, true)
             }
-            val aspect: Float = bitmap.width.toFloat() / bitmap.height
             val input: MPImage = BitmapImageBuilder(bitmap).build()
             val before: Long = SystemClock.elapsedRealtime()
-            val joints: List<Joint> = try {
-                video.detectForVideo(input, timeMs).points()
+            val frame: PoseFrame = try {
+                video.detectForVideo(input, timeMs).poseFrame(
+                    timeMs, bitmap.width, bitmap.height, image.imageInfo.rotationDegrees, source
+                )
             } finally {
                 input.close()
             }
             val cost: Long = SystemClock.elapsedRealtime() - before
-            val step: Step = guide?.update(measure(joints, aspect), timeMs) ?: Step(0, "点击左上角选择右手扶腰参考图", 0)
+            val joints: List<Joint> = frame.joints()
+            val features: PoseFeatures = extractPoseFeatures(frame)
+            val step: Step = guide?.update(features.armMeasurement(), timeMs) ?: Step(0, "点击左上角选择右手扶腰参考图", 0)
             // 平滑仅用于显示，遮挡和离框立即清除，动作判断使用原始观测。
             previous = joints.mapIndexed { i, joint ->
                 val old: Joint? = previous.getOrNull(i)
                 if (old == null || !old.visible || !joint.visible) joint
                 else Joint(0.35f * old.x + 0.65f * joint.x, 0.35f * old.y + 0.65f * joint.y, true)
             }
-            fun mark(i: Int): String = if (joints.getOrNull(i)?.visible == true) "✓" else "–"
-            val stats: String = String.format(Locale.ROOT, "%.1f FPS   %d ms", fps, cost) +
-                "\n右肩 ${mark(12)}   右髋 ${mark(24)}\n右腕 ${mark(16)}   右肘 ${mark(14)}\n左腕 ${mark(15)}"
-            publish(Observation(previous, step, stats, started))
+            publish(Observation(previous, step, frame, features, fps, cost, started))
         } finally {
             image.close()
         }
