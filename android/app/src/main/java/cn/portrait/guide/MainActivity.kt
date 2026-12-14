@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
         hint.removeCallbacks(stalled)
         hint.postDelayed(stalled, 750L)
         overlay.joints = frame.joints
-        if (hint.text != frame.step.message) hint.text = frame.step.message
+        if (hint.text != frame.output.message) hint.text = frame.output.message
         if (stats.visibility == View.VISIBLE && frame.started - lastStats >= 1200L) {
             val marks: String = listOf("右肩" to 12, "右髋" to 24, "右腕" to 16, "右肘" to 14, "左腕" to 15)
                 .joinToString("  ") { (part, index) ->
@@ -195,13 +195,12 @@ class MainActivity : ComponentActivity() {
             stats.text = String.format(Locale.ROOT, "%.1f FPS   %d ms", frame.fps, frame.inferenceMs) + "\n$marks"
             lastStats = frame.started
         }
-        val done: Int = frame.step.done
         val progress: String = if (reference == null) "尚未选择参考图" else
-            listOf("右手", "右肘", "左手").mapIndexed { i, part ->
-                if (i < done) "✓ $part" else "○ $part"
-            }.joinToString("   ") + "    稳定 ${frame.step.hold}%"
+            frame.output.differences.joinToString("   ") {
+                "${when (it.satisfied) { true -> "✓"; false -> "○"; null -> "–" }} ${it.action.label}"
+            } + "    稳定 ${frame.output.holdPercent}%"
         if (steps.text != progress) steps.text = progress
-        if (reference != null) speech.observe(frame.step.message)
+        if (reference != null) speech.observe(frame.output)
     }
 
     override fun onStart() {
@@ -254,7 +253,7 @@ class MainActivity : ComponentActivity() {
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
         val source: PoseSource = if (overlay.mirrored) PoseSource.FRONT_CAMERA else PoseSource.BACK_CAMERA
-        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target, source) { observation ->
+        val observer: PoseAnalyzer = PoseAnalyzer(applicationContext, reference?.target, source, GuidePolicy.FIXED) { observation ->
             ui.execute {
                 if (current == generation && running && SystemClock.elapsedRealtime() - observation.started < 750L) {
                     display(observation)

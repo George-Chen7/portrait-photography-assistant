@@ -8,7 +8,12 @@ kotlin {
     jvmToolchain(17)
     sourceSets.main {
         kotlin.srcDir("../android/app/src/main/java/cn/portrait/guide")
-        kotlin.include("Guidance.kt", "lab/*.kt")
+        kotlin.include("Guidance.kt", "PoseFeatures.kt", "MotionGuidance.kt", "lab/*.kt")
     }
 }
 application { mainClass.set("cn.portrait.guide.ReplayKt") }
+
+tasks.register<JavaExec>("verifyGuidance") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("cn.portrait.guide.GuidanceSmokeKt")
+}

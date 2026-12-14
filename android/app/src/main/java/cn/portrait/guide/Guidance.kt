@@ -53,6 +53,17 @@ internal fun measure(points: List<Joint>, aspect: Float): Measurement {
 
 internal const val READY_MESSAGE: String = "手臂已到位，可以拍摄"
 
+internal object ArmRules {
+    // Torso lengths and milliseconds. Initial values from the working prototype.
+    const val WRIST_TOLERANCE: Float = 0.18f
+    const val ELBOW_OUT_TOLERANCE: Float = 0.15f
+    const val ELBOW_UP_TOLERANCE: Float = 0.20f
+    const val LEFT_TOLERANCE: Float = 0.23f
+    const val HOLD_DRIFT: Float = 0.09f
+    const val HOLD_MS: Long = 800L
+    const val MAX_GAP_MS: Long = 500L
+}
+
 internal data class Step(val done: Int, val message: String, val hold: Int)
 
 internal class Guidance(private val target: Features) {
@@ -61,17 +72,17 @@ internal class Guidance(private val target: Features) {
     private var previous: Long = -1L
 
     fun update(input: Measurement, ms: Long): Step {
-        if (ms - previous !in 1L..500L) anchor = null
+        if (ms - previous !in 1L..ArmRules.MAX_GAP_MS) anchor = null
         previous = ms
         val p: Features? = input.pose
         val correction: Step? = when {
             p == null -> Step(0, input.problem, 0)
-            p.wrist.distance(target.wrist) > 0.18f -> Step(0, "右手往腰边收", 0)
-            p.elbow.out < target.elbow.out - 0.15f -> Step(1, "右肘向外打开一点", 0)
-            p.elbow.out > target.elbow.out + 0.15f -> Step(1, "右肘向里收一点", 0)
-            abs(p.elbow.up - target.elbow.up) > 0.2f ->
+            p.wrist.distance(target.wrist) > ArmRules.WRIST_TOLERANCE -> Step(0, "右手往腰边收", 0)
+            p.elbow.out < target.elbow.out - ArmRules.ELBOW_OUT_TOLERANCE -> Step(1, "右肘向外打开一点", 0)
+            p.elbow.out > target.elbow.out + ArmRules.ELBOW_OUT_TOLERANCE -> Step(1, "右肘向里收一点", 0)
+            abs(p.elbow.up - target.elbow.up) > ArmRules.ELBOW_UP_TOLERANCE ->
                 Step(1, if (p.elbow.up < target.elbow.up) "右肘抬高一点" else "右肘放低一点", 0)
-            p.left.distance(target.left) > 0.23f || p.left.up >= 0f -> Step(2, "左手自然垂在身侧", 0)
+            p.left.distance(target.left) > ArmRules.LEFT_TOLERANCE || p.left.up >= 0f -> Step(2, "左手自然垂在身侧", 0)
             else -> null
         }
         if (correction != null) {
@@ -79,11 +90,11 @@ internal class Guidance(private val target: Features) {
             return correction
         }
         val start: Features? = anchor
-        if (start == null || start.change(checkNotNull(p)) > 0.09f) {
+        if (start == null || start.change(checkNotNull(p)) > ArmRules.HOLD_DRIFT) {
             anchor = p
             since = ms
         }
-        val percent: Int = ((ms - since).coerceIn(0L, 800L) / 8).toInt()
+        val percent: Int = ((ms - since).coerceIn(0L, ArmRules.HOLD_MS) * 100 / ArmRules.HOLD_MS).toInt()
         return Step(3, if (percent == 100) READY_MESSAGE else "保持当前动作", percent)
     }
 }
