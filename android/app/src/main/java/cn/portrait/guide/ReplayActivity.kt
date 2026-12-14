@@ -1,5 +1,6 @@
 package cn.portrait.guide
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -7,6 +8,7 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -17,6 +19,7 @@ import java.util.UUID
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal const val EXTRA_RECORD_ID: String = "cn.portrait.guide.RECORD_ID"
 
@@ -41,11 +44,14 @@ class ReplayActivity : ComponentActivity() {
     private var position: Long = 0L
     private var selectedPolicy: GuidePolicy? = null
     private var visiblePolicy: GuidePolicy? = null
+    private var stopComparison: AtomicBoolean? = null
+    private var comparisonProgress: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.replay)
         findViewById<Button>(R.id.back_to_camera).setOnClickListener { finish() }
+        findViewById<Button>(R.id.replay_compare).setOnClickListener { startComparison() }
         skeleton = findViewById(R.id.replay_skeleton)
         detail = findViewById(R.id.replay_detail)
         summary = findViewById(R.id.replay_summary)
@@ -77,6 +83,7 @@ class ReplayActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        comparisonProgress?.cancel()
         worker.execute(::pausePlaying)
         super.onStop()
     }
@@ -104,6 +111,42 @@ class ReplayActivity : ComponentActivity() {
             picker.isEnabled = true
         }
         renderNext(playback)
+    }
+
+    private fun startComparison() {
+        if (stopComparison != null) return
+        val cancelled: AtomicBoolean = AtomicBoolean(false)
+        stopComparison = cancelled
+        comparisonProgress = AlertDialog.Builder(this).setMessage(R.string.replay_comparing)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled.set(true) }
+            .setOnCancelListener { cancelled.set(true) }.show()
+        worker.execute {
+            pausePlaying()
+            try {
+                val store: PoseRecordStore = PoseRecordStore(File(filesDir, "pose-recordings"))
+                val comparison: ReplayComparison? = store.open(recordId).use { compareRecording(it, cancelled::get) }
+                show { finishComparison(cancelled, comparison?.describe(), R.string.replay_compare_result) }
+            } catch (error: IOException) {
+                Log.e("PoseReplay", "event=comparison_io_error", error)
+                show { finishComparison(cancelled, error.message ?: getString(R.string.replay_error), R.string.replay_compare_error) }
+            }
+        }
+    }
+
+    private fun finishComparison(cancelled: AtomicBoolean, result: String?, title: Int) {
+        comparisonProgress?.dismiss()
+        comparisonProgress = null
+        stopComparison = null
+        if (cancelled.get() || result == null) return
+        val content: ScrollView = ScrollView(this).apply {
+            addView(TextView(this@ReplayActivity).apply {
+                val padding: Int = (24f * resources.displayMetrics.density).toInt()
+                setPadding(padding, 0, padding, padding)
+                text = result
+                setTextIsSelectable(true)
+            })
+        }
+        AlertDialog.Builder(this).setTitle(title).setView(content).setPositiveButton(android.R.string.ok, null).show()
     }
 
     private fun releasePlayback() {
@@ -215,14 +258,14 @@ private class Playback(private val reader: PoseRecordReader, policy: GuidePolicy
 
 internal data class ReplayStats(
     val durationMs: Long, val frames: Int, val valid: Int, val commands: Int, val repeats: Int,
-    val reversals: Int, val readyEntries: Int, val averageInferenceMs: Double?
+    val reversals: Int, val readyEntries: Int, val firstReadyMs: Long?, val averageInferenceMs: Double?
 ) {
     val fps: Float? get() = if (durationMs > 0L) (frames - 1) * 1000f / durationMs else null
 
     fun describe(): String {
         val time: String = String.format(Locale.ROOT, "%.2f s", durationMs / 1000.0)
         val cost: String = averageInferenceMs?.let { String.format(Locale.ROOT, "%.1f ms", it) } ?: "—"
-        return "$time · $frames 帧 · 有效 $valid 帧\n指令 $commands · 重复 $repeats · 反向 $reversals · 可拍 $readyEntries\n平均推理 $cost"
+        return "$time · $frames 帧 · 三项可观测 $valid 帧\n发布 $commands · 重复 $repeats · 反向 $reversals · 可拍 $readyEntries\n平均推理 $cost"
     }
 }
 
@@ -233,6 +276,7 @@ internal class ReplayMetrics {
     private var repeats: Int = 0
     private var reversals: Int = 0
     private var readyEntries: Int = 0
+    private var firstReadyMs: Long? = null
     private var previouslyReady: Boolean = false
     private val lastByAction: MutableMap<PoseAction, GuideCommand> = mutableMapOf()
     private var inferenceCount: Int = 0
@@ -242,7 +286,10 @@ internal class ReplayMetrics {
         frames++
         if (features.armMeasurement().pose != null) valid++
         val ready: Boolean = guide.state == GuideState.READY
-        if (ready && !previouslyReady) readyEntries++
+        if (ready && !previouslyReady) {
+            readyEntries++
+            if (firstReadyMs == null) firstReadyMs = frame.pose.timeMs
+        }
         previouslyReady = ready
         guide.command?.let { command ->
             commands++
@@ -256,7 +303,7 @@ internal class ReplayMetrics {
             inferenceSum += it
         }
         return ReplayStats(frame.pose.timeMs, frames, valid, commands, repeats, reversals,
-            readyEntries, if (inferenceCount > 0) inferenceSum / inferenceCount else null)
+            readyEntries, firstReadyMs, if (inferenceCount > 0) inferenceSum / inferenceCount else null)
     }
 }
 

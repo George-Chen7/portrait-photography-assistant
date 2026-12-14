@@ -14,5 +14,9 @@
     <string name="replay_play">播放</string>
     <string name="replay_pause">暂停</string>
     <string name="replay_restart">重新开始</string>
+    <string name="replay_compare">三策略对照</string>
+    <string name="replay_comparing">正在复算同一记录…</string>
+    <string name="replay_compare_result">三策略对照结果</string>
+    <string name="replay_compare_error">对照失败</string>
     <string name="replay_error">无法读取姿态记录</string>
 </resources>

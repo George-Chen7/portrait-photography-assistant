@@ -31,7 +31,7 @@ class PoseRecordSmoke : Instrumentation() {
             check(features.torsoTiltDegrees != null)
         }
         finish(Activity.RESULT_OK, Bundle().apply {
-            putString("result", "PASS disk round-trip, three policies, invalid/empty/truncated/version; original reference verified=$verifyReference")
+            putString("result", "PASS disk round-trip, single and comparative replay, invalid/empty/truncated/version; original reference verified=$verifyReference")
         })
     }
 
@@ -51,6 +51,7 @@ class PoseRecordSmoke : Instrumentation() {
         check(writer.finish() == frames.size)
         val file: File = store.list().single()
         val id: UUID = UUID.fromString(file.nameWithoutExtension)
+        val singleResults: MutableMap<GuidePolicy, ReplayStats> = linkedMapOf()
         val selected: List<PoseAction?> = GuidePolicy.entries.map { policy ->
             store.open(id).use { reader ->
                 check(reader.header.target == target && reader.header.model == POSE_MODEL_ID)
@@ -68,6 +69,7 @@ class PoseRecordSmoke : Instrumentation() {
                     if (index == frames.lastIndex) {
                         check(output.state == GuideState.INTERRUPTED && totals.frames == frames.size)
                         check(totals.averageInferenceMs == 12.0 && totals.valid == frames.size - 1)
+                        singleResults[policy] = totals
                     }
                 }
                 check(reader.next() == null)
@@ -75,10 +77,17 @@ class PoseRecordSmoke : Instrumentation() {
             }
         }
         check(selected == listOf(PoseAction.WRIST, PoseAction.ELBOW, PoseAction.WRIST))
+        val comparison: ReplayComparison = store.open(id).use { checkNotNull(compareRecording(it) { false }) }
+        check(comparison.results == singleResults)
+        check(comparison.differingCommandFrames == 1)
+        val firstDifference: CommandDifference = checkNotNull(comparison.firstDifference)
+        check(firstDifference.timeMs == 400L)
+        check(firstDifference.frames.map { it.output.command?.action } == selected)
+        check(store.open(id).use { compareRecording(it) { true } } == null)
         val lines: List<String> = file.readLines()
         file.writeText(lines.dropLast(1).joinToString("\n", postfix = "\n"))
         expectCorrupt {
-            store.open(id).use { reader -> repeat(frames.size + 1) { reader.next() } }
+            store.open(id).use { compareRecording(it) { false } }
         }
         file.writeText(lines.first().replace("\"version\":1", "\"version\":999") + "\n")
         expectCorrupt { store.open(id).close() }
