@@ -87,8 +87,8 @@ internal class ReferenceStore(private val context: Context) {
         val features: PoseFeatures = extractPoseFeatures(frame)
         val result: Measurement = features.armMeasurement()
         val target: Features = requireNotNull(result.pose) { "参考图需要调整：${result.problem}" }
-        require(target.wrist.up in -0.15f..0.6f && target.wrist.out in -0.35f..0.55f &&
-            target.elbow.out > 0.1f && target.left.up < 0f) { "请选择正面右手扶腰、右肘外展、左手下垂的照片" }
+        val problem: String? = armReferenceProblem(target)
+        require(problem == null) { "这张参考照暂不支持。$problem。" }
         return Reference(image, frame, target)
     }
 }

@@ -24,7 +24,7 @@ internal enum class GuideState(val label: String) {
 }
 
 internal object GuideParameters {
-    const val VERSION: String = "arm-20261214-v1"
+    const val VERSION: String = "arm-20261214-v2"
     // Sample at most once per 50 ms. Compare medians in two halves of the time window.
     const val WINDOW_MS: Long = 700L
     const val SAMPLE_INTERVAL_MS: Long = 50L
@@ -221,14 +221,16 @@ internal class MotionGuidance(private val goal: Features?, private val policy: G
         val text: String = if (policy == GuidePolicy.FIXED) legacy.message else checkNotNull(chosen.instruction)
         val direction: Movement? = if (policy == GuidePolicy.FIXED) baselineDirection(text) else chosen.direction
         val command: GuideCommand = GuideCommand(chosen.action, direction, text)
-        if (proposal != command) {
-            proposal = command
-            proposedAt = now
-        }
         if (policy == GuidePolicy.DYNAMIC && (trend == MotionTrend.APPROACHING || trend == MotionTrend.WAVERING)) {
+            // Time spent observing an ongoing adjustment is not evidence to issue a command.
+            proposal = null
             return GuideOutput(GuideState.CHECKING,
                 if (trend == MotionTrend.APPROACHING) "动作正在接近目标" else "放慢动作，保持平稳",
                 0, candidates, chosen, trend, null)
+        }
+        if (proposal != command) {
+            proposal = command
+            proposedAt = now
         }
         val oldDirection: Movement? = issuedDirections[chosen.action]
         val reversal: Boolean = oldDirection != null && oldDirection.opposite == direction

@@ -16,6 +16,14 @@ internal data class Features(val wrist: Offset2, val elbow: Offset2, val left: O
 
 internal data class Measurement(val pose: Features?, val problem: String)
 
+/** The prototype guides this frontal arm pose. The accepted photo supplies the exact offsets. */
+internal fun armReferenceProblem(target: Features): String? = when {
+    target.wrist.up !in -0.15f..0.6f || target.wrist.out !in -0.35f..0.55f -> "右手需要放在腰侧"
+    target.elbow.out <= 0.1f -> "右肘需要向外打开"
+    target.left.up >= 0f -> "左手需要垂在身侧"
+    else -> null
+}
+
 internal val TORSO_POINTS: List<Int> = listOf(11, 12, 23, 24)
 
 // Image distances are scaled by height before projection. Offsets use torso lengths.

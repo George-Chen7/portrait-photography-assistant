@@ -93,7 +93,27 @@ private fun verifyReadiness() {
     check(states.distinct().size == 1)
 }
 
+private fun verifyConfirmationAfterSuppression() {
+    val guide: MotionGuidance = MotionGuidance(target, GuidePolicy.DYNAMIC)
+    val approaching: List<GuideOutput> = (0L..600L step 100L).map { time ->
+        feed(guide, time, -0.62f + time * 0.00035f, 0.4f)
+    }
+    check(approaching.last().state == GuideState.CHECKING && approaching.none { it.command != null })
+    val still: List<Pair<Long, GuideOutput>> = (700L..2200L step 100L).map { time ->
+        time to feed(guide, time, -0.41f, 0.4f)
+    }
+    val resumed: Long = still.first { (_, output) -> output.state != GuideState.CHECKING }.first
+    val issued: Long = still.first { (_, output) -> output.command != null }.first
+    check(issued - resumed >= GuideParameters.CONFIRM_MS) {
+        "confirmation must start after approaching: resumed=$resumed issued=$issued"
+    }
+}
+
 fun main() {
+    check(armReferenceProblem(target) == null)
+    check(armReferenceProblem(target.copy(wrist = Offset2(0.7f, 0.1f))) == "右手需要放在腰侧")
+    check(armReferenceProblem(target.copy(elbow = Offset2(0.05f, -0.35f))) == "右肘需要向外打开")
+    check(armReferenceProblem(target.copy(left = Offset2(-0.1f, 0.1f))) == "左手需要垂在身侧")
     val portrait: PoseFeatures = extractPoseFeatures(frame(0, 0.24f, 0.41f, 0.96f, 720, 1280, 0.75f))
     val landscape: PoseFeatures = extractPoseFeatures(frame(0, 0.24f, 0.41f, 0.96f, 1280, 720, 1f))
     check(checkNotNull(portrait.rightWrist).value.distance(checkNotNull(landscape.rightWrist).value) < 1e-5f)
@@ -109,5 +129,6 @@ fun main() {
     verifyPolicySwitching()
     verifyTrends()
     verifyReadiness()
-    println("PASS synthetic: geometry, all 3 selectors, 33/100/200ms sampling, wrong direction, repeat/reversal, reach/hold/leave, occlusion and timestamp interruption")
+    verifyConfirmationAfterSuppression()
+    println("PASS synthetic: geometry, all 3 selectors, 33/100/200ms sampling, wrong direction, repeat/reversal, confirmation after suppression, reach/hold/leave, occlusion and timestamp interruption")
 }
