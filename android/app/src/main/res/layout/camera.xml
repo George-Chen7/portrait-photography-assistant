@@ -1,0 +1,46 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#101517" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingStart="16dp" android:paddingEnd="4dp" android:text="右手扶腰" android:textStyle="bold"
+            android:textSize="18sp" android:textColor="#EFF6F5" />
+        <Button android:id="@+id/bones" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="骨架 ✓" />
+        <Button android:id="@+id/debug" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="数据" />
+        <Button android:id="@+id/sound" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="语音" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.camera.view.PreviewView android:id="@+id/preview"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <cn.portrait.guide.SkeletonView android:id="@+id/skeleton"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <ImageButton android:id="@+id/reference" android:layout_width="88dp" android:layout_height="132dp"
+            android:scaleType="fitCenter" android:padding="3dp" android:background="#DD101517"
+            android:src="@android:drawable/ic_menu_add" android:contentDescription="查看或选择参考照"
+            android:layout_margin="14dp" />
+        <TextView android:id="@+id/stats" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="top|end" android:layout_margin="14dp" android:padding="12dp"
+            android:background="#D9101517" android:textColor="#F5FFFD" android:visibility="gone" android:textSize="13sp" />
+        <TextView android:id="@+id/hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal" android:layout_margin="18dp"
+            android:paddingHorizontal="18dp" android:paddingVertical="12dp"
+            android:background="@drawable/prompt" android:text="正在启动相机"
+            android:textColor="#ABFFDA" android:textSize="17sp" />
+    </FrameLayout>
+    <TextView android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="36dp"
+        android:textColor="#ABFFDA" android:textSize="14sp" android:gravity="center" />
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="94dp">
+        <Button android:id="@+id/shutter" android:layout_width="76dp" android:layout_height="76dp"
+            android:layout_centerInParent="true" android:background="@drawable/shutter"
+            android:contentDescription="拍照" android:enabled="false" />
+        <Button android:id="@+id/photo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_centerVertical="true" android:layout_alignParentStart="true" android:layout_marginStart="12dp"
+            style="?android:attr/borderlessButtonStyle" android:text="查看照片" android:enabled="false" />
+        <Button android:id="@+id/flip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_centerVertical="true" android:layout_alignParentEnd="true" android:layout_marginEnd="12dp"
+            style="?android:attr/borderlessButtonStyle" android:text="翻转" android:enabled="false" />
+    </RelativeLayout>
+</LinearLayout>
