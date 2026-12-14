@@ -2,33 +2,34 @@ package cn.portrait.guide
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.os.SystemClock
-import android.view.View
-import android.widget.ImageButton
-import android.widget.ImageView
-import java.io.IOException
-import android.content.ContentValues
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraInfoUnavailableException
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
@@ -39,10 +40,13 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.mediapipe.framework.MediaPipeException
 import java.io.File
+import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -54,10 +58,15 @@ class MainActivity : ComponentActivity() {
     private lateinit var overlay: SkeletonView
     private lateinit var hint: TextView
     private lateinit var shutter: Button
+    private lateinit var savingIndicator: View
     private lateinit var flip: Button
     private lateinit var photo: Button
     private lateinit var provider: ProcessCameraProvider
-    private lateinit var capture: ImageCapture
+    private var capture: ImageCapture? = null
+    private var saving: Boolean = false
+    private var loadingReference: Boolean = false
+    private var canFlip: Boolean = false
+    private var lastPhoto: Uri? = null
     private var analysis: ImageAnalysis? = null
     private var analyzer: PoseAnalyzer? = null
     private var generation: Int = 0
@@ -101,12 +110,17 @@ class MainActivity : ComponentActivity() {
         overlay = findViewById(R.id.skeleton)
         hint = findViewById(R.id.hint)
         shutter = findViewById(R.id.shutter)
+        savingIndicator = findViewById(R.id.saving_photo)
         flip = findViewById(R.id.flip)
         photo = findViewById(R.id.photo)
         referenceButton = findViewById(R.id.reference)
         stats = findViewById(R.id.stats)
         steps = findViewById(R.id.steps)
         recordingStatus = findViewById(R.id.recording_status)
+        if (savedInstanceState?.getBoolean("front_camera") == true) lens = CameraSelector.DEFAULT_FRONT_CAMERA
+        lastPhoto = savedInstanceState?.getString("last_photo")?.let(Uri::parse)
+        photo.isEnabled = lastPhoto != null
+        photo.setOnClickListener { openPhoto() }
         speech = SpokenGuide(this, findViewById(R.id.sound))
         findViewById<Button>(R.id.bones).setOnClickListener { button ->
             overlay.visibility = if (overlay.visibility == View.VISIBLE) View.INVISIBLE else View.VISIBLE
@@ -210,7 +224,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun readReference(load: () -> Reference?) {
-        referenceButton.isEnabled = false
+        loadingReference = true
+        updateCaptureControls()
         worker.execute {
             val result: Reference? = try {
                 load()
@@ -223,25 +238,34 @@ class MainActivity : ComponentActivity() {
             } catch (error: SecurityException) {
                 reportImportError(error)
                 return@execute
+            } catch (error: MediaPipeException) {
+                reportImportError(error)
+                return@execute
             }
             ui.execute {
                 if (!isDestroyed) {
-                    referenceButton.isEnabled = true
+                    loadingReference = false
                     reference = result
                     if (result != null) {
                         referenceButton.setImageBitmap(result.image)
                         if (::provider.isInitialized && running && preview.isLaidOut) bindLens()
                     }
+                    updateCaptureControls()
                 }
             }
         }
     }
 
     private fun reportImportError(error: Exception) {
+        Log.w("PortraitReference", "event=reference_load_failed")
         ui.execute {
             if (!isDestroyed) {
-                referenceButton.isEnabled = true
-                Toast.makeText(this, error.message, Toast.LENGTH_LONG).show()
+                loadingReference = false
+                updateCaptureControls()
+                val message: String = if (error is MediaPipeException) "无法分析参考图，请重新选择照片"
+                    else error.message ?: "无法读取参考照片"
+                if (running) AlertDialog.Builder(this).setTitle("无法使用参考照").setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null).show()
             }
         }
     }
@@ -289,10 +313,13 @@ class MainActivity : ComponentActivity() {
         if (stats.visibility == View.VISIBLE && frame.started - lastStats >= 1200L) {
             displayStats(frame)
         }
-        val progress: String = if (reference == null) "尚未选择参考图" else
-            frame.output.differences.joinToString("   ") {
+        val progress: String = when (frame.output.state) {
+            GuideState.NO_TARGET -> "正面站立 · 右手扶腰 · 左手垂下"
+            GuideState.HOLDING, GuideState.READY -> "右手、右肘和左手均已到位"
+            else -> frame.output.differences.joinToString("   ") {
                 "${when (it.satisfied) { true -> "✓"; false -> "○"; null -> "–" }} ${it.action.label}"
-            } + "    稳定 ${frame.output.holdPercent}%"
+            }
+        }
         if (steps.text != progress) steps.text = progress
         if (reference != null) speech.observe(frame.output)
     }
@@ -310,6 +337,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         running = false
+        capture = null
+        canFlip = false
+        updateCaptureControls()
         releaseAnalysis()
         if (::provider.isInitialized) provider.unbindAll()
         clearGuide()
@@ -325,8 +355,15 @@ class MainActivity : ComponentActivity() {
         val future: ListenableFuture<ProcessCameraProvider> = ProcessCameraProvider.getInstance(this)
         future.addListener({
             if (!isDestroyed) {
-                provider = future.get()
-                preview.post { if (running) bindLens() }
+                try {
+                    provider = future.get()
+                    preview.post { if (running) bindLens() }
+                } catch (error: ExecutionException) {
+                    reportCameraFailure(error)
+                } catch (error: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    reportCameraFailure(error)
+                }
             }
         }, ui)
     }
@@ -351,7 +388,10 @@ class MainActivity : ComponentActivity() {
         hint.text = "正在启动姿态识别"
         val stream: Preview = Preview.Builder().build()
         stream.surfaceProvider = preview.surfaceProvider
-        capture = ImageCapture.Builder().build()
+        capture = null
+        canFlip = false
+        updateCaptureControls()
+        val still: ImageCapture = ImageCapture.Builder().build()
         val frames: ImageAnalysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build()
@@ -388,15 +428,43 @@ class MainActivity : ComponentActivity() {
         frames.setAnalyzer(worker, observer)
         val group: UseCaseGroup = UseCaseGroup.Builder()
             .setViewPort(checkNotNull(preview.viewPort) { "相机取景区域尚未完成布局" })
-            .addUseCase(stream).addUseCase(capture).addUseCase(frames).build()
-        provider.bindToLifecycle(this, lens, group)
-        flip.isEnabled = provider.hasCamera(opposite())
-        shutter.isEnabled = true
+            .addUseCase(stream).addUseCase(still).addUseCase(frames).build()
+        try {
+            provider.bindToLifecycle(this, lens, group)
+            canFlip = provider.hasCamera(opposite())
+            capture = still
+            updateCaptureControls()
+        } catch (error: CameraInfoUnavailableException) {
+            reportCameraFailure(error)
+        } catch (error: IllegalArgumentException) {
+            reportCameraFailure(error)
+        }
+    }
+
+    private fun reportCameraFailure(error: Exception) {
+        releaseAnalysis()
+        if (::provider.isInitialized) provider.unbindAll()
+        capture = null
+        canFlip = false
+        updateCaptureControls()
+        Log.e("PortraitCamera", "event=camera_start_failed", error)
+        hint.text = "无法启动相机，请退出后重新打开应用"
+    }
+
+    private fun updateCaptureControls() {
+        shutter.isEnabled = capture != null && !saving && !loadingReference
+        shutter.alpha = if (shutter.isEnabled) 1f else 0.35f
+        savingIndicator.visibility = if (saving) View.VISIBLE else View.GONE
+        flip.isEnabled = canFlip && !saving
+        referenceButton.isEnabled = !saving && !loadingReference
+        shutter.contentDescription = if (saving) "正在保存照片" else "拍照"
     }
 
     private fun shoot() {
-        shutter.isEnabled = false
-        flip.isEnabled = false
+        val active: ImageCapture = capture ?: return
+        if (saving || loadingReference) return
+        saving = true
+        updateCaptureControls()
         val values: ContentValues = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "Portrait_${System.currentTimeMillis()}.jpg")
             put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
@@ -405,14 +473,16 @@ class MainActivity : ComponentActivity() {
         val output: ImageCapture.OutputFileOptions = ImageCapture.OutputFileOptions.Builder(
             contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
         ).build()
-        capture.takePicture(output, ui, object : ImageCapture.OnImageSavedCallback {
+        active.takePicture(output, ui, object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(result: ImageCapture.OutputFileResults) {
-                val uri: Uri = checkNotNull(result.savedUri) { "MediaStore 未返回照片地址" }
-                photo.isEnabled = true
-                photo.setOnClickListener {
-                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/jpeg")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                val uri: Uri? = result.savedUri
+                if (uri == null) {
+                    Log.e("PortraitCamera", "event=missing_photo_uri")
+                    finishShot("无法取得照片地址，请在相册中查看")
+                    return
                 }
+                lastPhoto = uri
+                photo.isEnabled = true
                 finishShot("照片已保存")
             }
 
@@ -423,9 +493,27 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun finishShot(message: String) {
-        shutter.isEnabled = true
-        flip.isEnabled = provider.hasCamera(opposite())
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        saving = false
+        if (isDestroyed) return
+        updateCaptureControls()
+        Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun openPhoto() {
+        val uri: Uri = lastPhoto ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/jpeg")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (error: ActivityNotFoundException) {
+            Log.w("PortraitCamera", "event=no_photo_viewer", error)
+            Toast.makeText(this, "没有可打开照片的应用，请从系统相册查看", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("front_camera", lens == CameraSelector.DEFAULT_FRONT_CAMERA)
+        outState.putString("last_photo", lastPhoto?.toString())
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {

@@ -16,7 +16,7 @@ import java.util.Locale
 internal class SpokenGuide(private val context: Context, private val button: Button) {
     private var engine: TextToSpeech? = null
     private var active: Boolean = false
-    private var speakingAction: PoseAction? = null
+    private var speakingCommand: GuideCommand? = null
     private var readySpoken: Boolean = false
     private var readySince: Long? = null
     private var last: Long = 0L
@@ -85,9 +85,10 @@ internal class SpokenGuide(private val context: Context, private val button: But
     fun observe(output: GuideOutput) {
         if (!active) return
         val now: Long = SystemClock.elapsedRealtime()
-        if (speakingAction != null && speakingAction != output.selected?.action) {
+        val speaking: GuideCommand? = speakingCommand
+        if (speaking != null && (speaking.action != output.selected?.action || speaking.text != output.message)) {
             engine?.stop()
-            speakingAction = null
+            speakingCommand = null
         }
         if (output.state != GuideState.READY) {
             if (readySpoken) engine?.stop()
@@ -101,7 +102,7 @@ internal class SpokenGuide(private val context: Context, private val button: But
             }
         }
         val command: GuideCommand = output.command ?: return
-        if (speak(command.text, now)) speakingAction = command.action
+        if (speak(command.text, now)) speakingCommand = command
     }
 
     private fun speak(message: String, now: Long): Boolean {
@@ -120,7 +121,7 @@ internal class SpokenGuide(private val context: Context, private val button: But
 
     fun reset() {
         engine?.stop()
-        speakingAction = null
+        speakingCommand = null
         readySpoken = false
         readySince = null
     }
