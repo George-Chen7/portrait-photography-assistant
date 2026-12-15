@@ -26,9 +26,9 @@ flowchart TD
 
 取景页建议保留相机画面、可展开的参考图、当前一句指导、进度和快门。需要重选时给出原因和操作。骨架、关键点数值、耗时和推断过程只在调试页显示。拍摄者需要看清取景，被摄者离屏幕较远，应能只靠语音完成当前动作。
 
-## 建议文件归属
+## 当前源码与后续职责划分
 
-以下路径是开发时的建议位置。以 `android/app/src/main/` 为起点，Kotlin 文件位于 `java/` 下最终确定的应用包内。每一行等到对应阶段再建立，不预建空目录。
+当前 Kotlin 原型集中在 [`cn.portrait.guide`](../../android/app/src/main/java/cn/portrait/guide)。相机入口在 `MainActivity.kt`，参考图载入在 `Reference.kt`，逐帧分析由 `PoseAnalyzer.kt`、`PoseFeatures.kt` 和 `MotionGuidance.kt` 处理。语音、记录和回放分别在 `SpokenGuide.kt`、`PoseRecording.kt` 和 `ReplayActivity.kt`。下表保留完整应用的职责划分建议，文件名是设计示例。
 
 | 首次使用 | 文件或目录 | 只负责什么 |
 | --- | --- | --- |

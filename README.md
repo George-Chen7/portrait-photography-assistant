@@ -40,9 +40,7 @@ python lab/view.py lab/build/raised.csv lab/build/replays/synthetic/$run
 
 ## 项目资料
 
+- [开发进度](docs/progress.md) · [实施计划](docs/decisions/PLAN.md)
 - [系统架构](docs/architecture.md)
 - [技术选型及验证状态](docs/tech-stack.md)
 - [架构决策及方案比较](docs/decisions/ADR-002-pose-guidance.md)
-- [早期任务书资料](docs/20261103任务书/20261106陈己润毕业设计任务书.docx)
-- [学院任务书要求](docs/20261103任务书/2027届本科毕业论文《任务书》要求.pdf)
-- [协作指南](AGENTS.md)
