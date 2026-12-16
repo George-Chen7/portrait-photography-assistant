@@ -35,3 +35,9 @@ tasks.register<JavaExec>("sweepGuidance") {
     mainClass.set("cn.portrait.guide.GuidanceSweepKt")
     maxHeapSize = "128m"
 }
+
+tasks.register<JavaExec>("occlusionGuidance") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("cn.portrait.guide.OcclusionGuidanceKt")
+    maxHeapSize = "128m"
+}
