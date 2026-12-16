@@ -3,6 +3,7 @@ package cn.portrait.guide
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.ImageAnalysis
@@ -22,6 +23,17 @@ internal data class Observation(
 
 internal data class RecordingUpdate(val active: Boolean, val message: String)
 
+// Takes ownership of the full CameraX bitmap. An identity transform can return that same object.
+internal fun uprightCrop(full: Bitmap, crop: Rect, rotation: Matrix): Bitmap {
+    var result: Bitmap? = null
+    try {
+        result = Bitmap.createBitmap(full, crop.left, crop.top, crop.width(), crop.height(), rotation, true)
+        return result
+    } finally {
+        if (result !== full) full.recycle()
+    }
+}
+
 internal class PoseAnalyzer(
     private val context: Context,
     private val target: Features?,
@@ -35,6 +47,8 @@ internal class PoseAnalyzer(
     private var guide: MotionGuidance = MotionGuidance(target, policy)
     private var policy: GuidePolicy = policy
     private var recording: PoseRecordWriter? = null
+    private val rotationMatrix: Matrix = Matrix()
+    private var closed: Boolean = false
     private var failed: Boolean = false
     private var previousCaptureMs: Long = -1L
     private var previousMs: Long = -1L
@@ -46,7 +60,7 @@ internal class PoseAnalyzer(
     override fun analyze(image: ImageProxy) {
         val started: Long = SystemClock.elapsedRealtime()
         try {
-            if (failed) return
+            if (closed || failed) return
             val captureMs: Long = image.imageInfo.timestamp / 1_000_000L
             val invalidTime: Boolean = previousCaptureMs >= 0L && captureMs <= previousCaptureMs
             val timeMs: Long = when {
@@ -72,15 +86,15 @@ internal class PoseAnalyzer(
             }
             previousMs = timeMs
             val rotationDegrees: Int = image.imageInfo.rotationDegrees
-            val rotation: Matrix = Matrix().apply { setRotate(rotationDegrees.toFloat()) }
             if (invalidTime) {
                 publishFrame(invalidFrame(image, timeMs), null, started)
                 return
             }
             val video: PoseLandmarker = model ?: detector(context, RunningMode.VIDEO).also { model = it }
-            val bitmap: Bitmap = image.cropRect.let {
-                Bitmap.createBitmap(image.toBitmap(), it.left, it.top, it.width(), it.height(), rotation, true)
-            }
+            rotationMatrix.setRotate(rotationDegrees.toFloat())
+            val bitmap: Bitmap = uprightCrop(image.toBitmap(), image.cropRect, rotationMatrix)
+            val width: Int = bitmap.width
+            val height: Int = bitmap.height
             val input: MPImage = BitmapImageBuilder(bitmap).build()
             val before: Long = SystemClock.elapsedRealtime()
             val result: PoseLandmarkerResult
@@ -91,7 +105,7 @@ internal class PoseAnalyzer(
             } finally {
                 input.close()
             }
-            val frame: PoseFrame = result.poseFrame(timeMs, bitmap.width, bitmap.height, rotationDegrees, source)
+            val frame: PoseFrame = result.poseFrame(timeMs, width, height, rotationDegrees, source)
             publishFrame(frame, cost, started)
         } catch (error: MediaPipeException) {
             failed = true
@@ -133,7 +147,7 @@ internal class PoseAnalyzer(
 
     fun startRecording(store: PoseRecordStore) {
         check(recording == null) { "姿态记录已开启" }
-        if (failed) {
+        if (closed || failed) {
             recordingUpdate(RecordingUpdate(false, "姿态识别已停止，恢复分析后可记录"))
             return
         }
@@ -179,7 +193,10 @@ internal class PoseAnalyzer(
     }
 
     fun close() {
+        if (closed) return
+        closed = true
         stopRecording()
         model?.close()
+        model = null
     }
 }
