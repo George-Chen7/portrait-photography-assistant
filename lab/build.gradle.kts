@@ -4,11 +4,13 @@ plugins {
 }
 
 repositories { mavenCentral() }
+dependencies { implementation("org.json:json:20250517") }
 kotlin {
     jvmToolchain(17)
     sourceSets.main {
         kotlin.srcDir("../android/app/src/main/java/cn/portrait/guide")
-        kotlin.include("Guidance.kt", "PoseFeatures.kt", "MotionGuidance.kt", "lab/*.kt")
+        kotlin.include("Guidance.kt", "PoseFeatures.kt", "MotionGuidance.kt",
+            "PoseRecording.kt", "ReplayMetrics.kt", "lab/*.kt")
     }
 }
 application { mainClass.set("cn.portrait.guide.ReplayKt") }
@@ -16,4 +18,9 @@ application { mainClass.set("cn.portrait.guide.ReplayKt") }
 tasks.register<JavaExec>("verifyGuidance") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("cn.portrait.guide.GuidanceSmokeKt")
+}
+
+tasks.register<JavaExec>("batchGuidance") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("cn.portrait.guide.BatchGuidanceKt")
 }
