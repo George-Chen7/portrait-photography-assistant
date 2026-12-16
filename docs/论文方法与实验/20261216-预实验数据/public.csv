@@ -1,0 +1,6 @@
+source,policy,frames,valid,switches,observe,sim_speech,sim_adjust,ready_events,hits,false_ready,extra,miss,mean_delay_ms,mean_error,p95_error
+public,max,4114,1765,10,0,12,6,2,NA,NA,NA,NA,NA,0.7076821897883316,1.2495935
+public,ordered,4114,1765,7,158,11,5,2,NA,NA,NA,NA,NA,0.7076821897883316,1.2495935
+public,no_dependency,4114,1765,5,295,11,5,2,NA,NA,NA,NA,NA,0.7076821897883316,1.2495935
+public,no_trend,4114,1765,7,0,11,5,2,NA,NA,NA,NA,NA,0.7076821897883316,1.2495935
+public,instant,4114,1765,0,0,0,0,2,NA,NA,NA,NA,NA,0.7076821897883316,1.2495935

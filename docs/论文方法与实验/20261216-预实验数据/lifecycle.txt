@@ -1,0 +1,302 @@
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=2
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=3
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=4
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=5
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=6
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=7
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=8
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=9
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=10
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=11
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=12
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=13
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=14
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=15
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=16
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=17
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=18
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=19
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=20
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=21
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=22
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=23
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=24
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=25
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=26
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=27
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=28
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=29
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=30
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=31
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=32
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=33
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=34
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=35
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=36
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=37
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=38
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=39
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=40
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=41
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=42
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=43
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=44
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=45
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=46
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=47
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=48
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=49
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=50
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=51
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=52
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=53
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=54
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=55
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=56
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=57
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=58
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=59
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=60
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=61
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=62
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=63
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=64
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=65
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=66
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=67
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=68
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=69
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=70
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=71
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=72
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=73
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=74
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=75
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=76
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=77
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=78
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=79
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=80
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=81
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=82
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=83
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=84
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=85
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=86
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=87
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=88
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=89
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=90
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=91
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=92
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=93
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=94
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=95
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=96
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=97
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=98
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=99
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: camera=flips=4 resumes=2 min_distinct_frames_per_stage=5
+INSTRUMENTATION_STATUS: iteration=100
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_RESULT: result=PASS camera crop/rotation/mirror, disk round-trip, single and comparative replay, invalid/empty/truncated/version; original reference verified=false
+INSTRUMENTATION_CODE: -1

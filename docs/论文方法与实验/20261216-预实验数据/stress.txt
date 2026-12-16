@@ -1,0 +1,12 @@
+FIXED fourFramesAt0_1_401_800=READY hold=100
+FIXED elbowToleranceEdges=140 holdingWithUnsatisfiedAction=0
+FIXED frames=12000 gaps=134 unreliable=224 ready=8568
+FIXED motionFrames=5000 commands=100 checking=0
+LARGEST fourFramesAt0_1_401_800=READY hold=100
+LARGEST elbowToleranceEdges=140 holdingWithUnsatisfiedAction=0
+LARGEST frames=12000 gaps=134 unreliable=224 ready=8568
+LARGEST motionFrames=5000 commands=100 checking=0
+DYNAMIC fourFramesAt0_1_401_800=READY hold=100
+DYNAMIC elbowToleranceEdges=140 holdingWithUnsatisfiedAction=0
+DYNAMIC frames=12000 gaps=134 unreliable=224 ready=8568
+DYNAMIC motionFrames=5000 commands=99 checking=3001
