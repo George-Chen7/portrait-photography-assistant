@@ -19,7 +19,8 @@ internal class SpokenGuide(private val context: Context, private val button: But
     private var speakingCommand: GuideCommand? = null
     private var readySpoken: Boolean = false
     private var readySince: Long? = null
-    private var last: Long = 0L
+    private var last: Long? = null
+    private var utterance: Long = 0L
 
     init {
         button.setOnClickListener {
@@ -70,7 +71,7 @@ internal class SpokenGuide(private val context: Context, private val button: But
 
                     override fun onError(utteranceId: String, errorCode: Int) {
                         button.post {
-                            if (engine === speech) fail("普通话播报失败，错误码 $errorCode")
+                            if (engine === speech && utteranceId == utterance.toString()) fail("普通话播报失败，错误码 $errorCode")
                         }
                     }
                 })
@@ -87,17 +88,17 @@ internal class SpokenGuide(private val context: Context, private val button: But
         val now: Long = SystemClock.elapsedRealtime()
         val speaking: GuideCommand? = speakingCommand
         if (speaking != null && (speaking.action != output.selected?.action || speaking.text != output.message)) {
-            engine?.stop()
+            stopCurrent()
             speakingCommand = null
         }
         if (output.state != GuideState.READY) {
-            if (readySpoken) engine?.stop()
+            if (readySpoken) stopCurrent()
             readySpoken = false
             readySince = null
         } else {
             val since: Long = readySince ?: now.also { readySince = it }
             if (!readySpoken && now - since >= GuideParameters.CONFIRM_MS &&
-                now - last >= GuideParameters.SPEECH_INTERVAL_MS) {
+                last?.let { now - it >= GuideParameters.SPEECH_INTERVAL_MS } != false) {
                 readySpoken = speak(READY_MESSAGE, now)
             }
         }
@@ -106,7 +107,8 @@ internal class SpokenGuide(private val context: Context, private val button: But
     }
 
     private fun speak(message: String, now: Long): Boolean {
-        if (engine?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "guide") != TextToSpeech.SUCCESS) {
+        utterance++
+        if (engine?.speak(message, TextToSpeech.QUEUE_FLUSH, null, utterance.toString()) != TextToSpeech.SUCCESS) {
             fail("系统语音播报失败，请检查语音设置")
             return false
         }
@@ -119,8 +121,14 @@ internal class SpokenGuide(private val context: Context, private val button: But
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
-    fun reset() {
+    private fun stopCurrent() {
+        utterance++
         engine?.stop()
+    }
+
+    fun reset() {
+        last = null
+        stopCurrent()
         speakingCommand = null
         readySpoken = false
         readySince = null

@@ -15,6 +15,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.provider.Settings
+import android.widget.ProgressBar
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -73,6 +75,7 @@ class MainActivity : ComponentActivity() {
     private var lens: CameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
     private lateinit var referenceButton: ImageButton
     private lateinit var stats: TextView
+    private lateinit var stability: ProgressBar
     private lateinit var steps: TextView
     private lateinit var recordingStatus: TextView
     private lateinit var speech: SpokenGuide
@@ -100,7 +103,12 @@ class MainActivity : ComponentActivity() {
 
     private val request: ActivityResultLauncher<Array<String>> =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (authorized()) startCamera() else hint.text = "请在系统设置中授权后重新打开"
+            if (authorized()) ensureCamera() else {
+                hint.text = "点这里前往设置，允许相机权限"
+                hint.setOnClickListener {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                }
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,6 +123,7 @@ class MainActivity : ComponentActivity() {
         photo = findViewById(R.id.photo)
         referenceButton = findViewById(R.id.reference)
         stats = findViewById(R.id.stats)
+        stability = findViewById(R.id.stability)
         steps = findViewById(R.id.steps)
         recordingStatus = findViewById(R.id.recording_status)
         if (savedInstanceState?.getBoolean("front_camera") == true) lens = CameraSelector.DEFAULT_FRONT_CAMERA
@@ -137,7 +146,7 @@ class MainActivity : ComponentActivity() {
             lens = opposite()
             bindLens()
         }
-        if (authorized()) startCamera() else request.launch(permissions)
+        if (!authorized()) request.launch(permissions)
     }
 
     private fun showDeveloper() {
@@ -161,7 +170,7 @@ class MainActivity : ComponentActivity() {
                 val picked: GuidePolicy = GuidePolicy.entries[index]
                 if (policy == picked || recordingActive || recordingPending) return
                 policy = picked
-                speech.reset()
+                clearGuide()
                 analyzer?.let { active -> worker.execute { active.setPolicy(picked) } }
             }
 
@@ -301,6 +310,7 @@ class MainActivity : ComponentActivity() {
         stats.text = ""
         latest = null
         steps.text = ""
+        stability.visibility = View.INVISIBLE
         speech.reset()
     }
 
@@ -313,15 +323,19 @@ class MainActivity : ComponentActivity() {
         if (stats.visibility == View.VISIBLE && frame.started - lastStats >= 1200L) {
             displayStats(frame)
         }
+        val holding: Boolean = frame.output.state == GuideState.HOLDING
+        stability.visibility = if (holding || frame.output.state == GuideState.READY) View.VISIBLE else View.INVISIBLE
+        stability.progress = frame.output.holdPercent
         val progress: String = when (frame.output.state) {
             GuideState.NO_TARGET -> "正面站立 · 右手扶腰 · 左手垂下"
-            GuideState.HOLDING, GuideState.READY -> "右手、右肘和左手均已到位"
+            GuideState.HOLDING -> "动作已到位 · 保持稳定 ${frame.output.holdPercent}%"
+            GuideState.READY -> "姿势稳定 · 按下快门拍照"
             else -> frame.output.differences.joinToString("   ") {
                 "${when (it.satisfied) { true -> "✓"; false -> "○"; null -> "–" }} ${it.action.label}"
             }
         }
         if (steps.text != progress) steps.text = progress
-        if (reference != null) speech.observe(frame.output)
+        if (reference != null && hasWindowFocus()) speech.observe(frame.output)
     }
 
     private fun displayStats(frame: Observation) {
@@ -332,7 +346,26 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         running = true
-        if (::provider.isInitialized && authorized()) preview.post { if (running) bindLens() }
+        if (authorized()) ensureCamera()
+    }
+
+    private var startingCamera: Boolean = false
+
+    private fun ensureCamera() {
+        hint.setOnClickListener(null)
+        hint.isClickable = false
+        if (startingCamera || analysis != null) return
+        if (::provider.isInitialized) {
+            preview.post { if (running && analysis == null) bindLens() }
+        } else {
+            startingCamera = true
+            startCamera()
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && ::speech.isInitialized) speech.reset()
     }
 
     override fun onStop() {
@@ -354,10 +387,11 @@ class MainActivity : ComponentActivity() {
     private fun startCamera() {
         val future: ListenableFuture<ProcessCameraProvider> = ProcessCameraProvider.getInstance(this)
         future.addListener({
+            startingCamera = false
             if (!isDestroyed) {
                 try {
                     provider = future.get()
-                    preview.post { if (running) bindLens() }
+                    preview.post { if (running && analysis == null) bindLens() }
                 } catch (error: ExecutionException) {
                     reportCameraFailure(error)
                 } catch (error: InterruptedException) {
@@ -483,6 +517,7 @@ class MainActivity : ComponentActivity() {
                 }
                 lastPhoto = uri
                 photo.isEnabled = true
+                photo.text = "查看新照"
                 finishShot("照片已保存")
             }
 
