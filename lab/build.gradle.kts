@@ -24,3 +24,8 @@ tasks.register<JavaExec>("batchGuidance") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("cn.portrait.guide.BatchGuidanceKt")
 }
+
+tasks.register<JavaExec>("stressGuidance") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("cn.portrait.guide.GuidanceStressKt")
+}

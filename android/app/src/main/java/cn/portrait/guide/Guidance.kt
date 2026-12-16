@@ -72,9 +72,20 @@ internal object ArmRules {
     const val MAX_GAP_MS: Long = 500L
 }
 
+internal fun elbowCorrection(current: Offset2, goal: Offset2): String? = when {
+    current.out < goal.out - ArmRules.ELBOW_OUT_TOLERANCE -> "右肘向外打开一点"
+    current.out > goal.out + ArmRules.ELBOW_OUT_TOLERANCE -> "右肘向里收一点"
+    abs(current.up - goal.up) > ArmRules.ELBOW_UP_TOLERANCE ->
+        if (current.up < goal.up) "右肘抬高一点" else "右肘放低一点"
+    else -> null
+}
+
 internal data class Step(val done: Int, val message: String, val hold: Int)
 
 internal class Guidance(private val target: Features) {
+    var holdFrames: Int = 0
+        private set
+
     private var anchor: Features? = null
     private var since: Long = 0L
     private var previous: Long = -1L
@@ -83,25 +94,26 @@ internal class Guidance(private val target: Features) {
         if (ms - previous !in 1L..ArmRules.MAX_GAP_MS) anchor = null
         previous = ms
         val p: Features? = input.pose
+        val elbowMessage: String? = p?.let { elbowCorrection(it.elbow, target.elbow) }
         val correction: Step? = when {
             p == null -> Step(0, input.problem, 0)
             p.wrist.distance(target.wrist) > ArmRules.WRIST_TOLERANCE -> Step(0, "右手往腰边收", 0)
-            p.elbow.out < target.elbow.out - ArmRules.ELBOW_OUT_TOLERANCE -> Step(1, "右肘向外打开一点", 0)
-            p.elbow.out > target.elbow.out + ArmRules.ELBOW_OUT_TOLERANCE -> Step(1, "右肘向里收一点", 0)
-            abs(p.elbow.up - target.elbow.up) > ArmRules.ELBOW_UP_TOLERANCE ->
-                Step(1, if (p.elbow.up < target.elbow.up) "右肘抬高一点" else "右肘放低一点", 0)
+            elbowMessage != null -> Step(1, elbowMessage, 0)
             p.left.distance(target.left) > ArmRules.LEFT_TOLERANCE || p.left.up >= 0f -> Step(2, "左手自然垂在身侧", 0)
             else -> null
         }
         if (correction != null) {
             anchor = null
+            holdFrames = 0
             return correction
         }
         val start: Features? = anchor
         if (start == null || start.change(checkNotNull(p)) > ArmRules.HOLD_DRIFT) {
             anchor = p
             since = ms
+            holdFrames = 0
         }
+        holdFrames++
         val percent: Int = ((ms - since).coerceIn(0L, ArmRules.HOLD_MS) * 100 / ArmRules.HOLD_MS).toInt()
         return Step(3, if (percent == 100) READY_MESSAGE else "保持当前动作", percent)
     }
