@@ -44,3 +44,7 @@ captures/
 
 # Local participant recordings and identity mappings
 /experiments/private/
+
+# IDE copies of JVM source sets
+/lab/bin/
+/recommendation/bin/
