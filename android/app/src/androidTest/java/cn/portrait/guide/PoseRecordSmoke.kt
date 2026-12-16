@@ -8,11 +8,14 @@ import java.nio.file.Files
 import java.util.UUID
 
 class PoseRecordSmoke : Instrumentation() {
+    private var lifecycleRuns: Int = 0
     private var verifyReference: Boolean = false
 
     override fun onCreate(arguments: Bundle) {
         super.onCreate(arguments)
         verifyReference = arguments.getString("verify_reference") == "true"
+        lifecycleRuns = arguments.getString("lifecycle_runs", "0").toInt()
+        require(lifecycleRuns in 0..100) { "lifecycle_runs 应为 0 到 100" }
         start()
     }
 
@@ -30,6 +33,13 @@ class PoseRecordSmoke : Instrumentation() {
             check(selected.frame.landmarks.count { it.world != null } == LANDMARK_COUNT)
             check(features.rightElbowAngle.imageDegrees != null && features.rightElbowAngle.worldDegrees != null)
             check(features.torsoTiltDegrees != null)
+        }
+        repeat(lifecycleRuns) { index ->
+            val report: String = runCameraLifecycleSmoke()
+            sendStatus(1, Bundle().apply {
+                putInt("iteration", index + 1)
+                putString("camera", report)
+            })
         }
         finish(Activity.RESULT_OK, Bundle().apply {
             putString("result", "PASS camera crop/rotation/mirror, disk round-trip, single and comparative replay, invalid/empty/truncated/version; original reference verified=$verifyReference")
@@ -80,6 +90,7 @@ class PoseRecordSmoke : Instrumentation() {
         check(selected == listOf(PoseAction.WRIST, PoseAction.ELBOW, PoseAction.WRIST))
         val comparison: ReplayComparison = store.open(id).use { checkNotNull(compareRecording(it) { false }) }
         check(comparison.results == singleResults)
+        check(comparison.inferenceSamples == 12 && comparison.medianMs == 12L && comparison.p95Ms == 12L)
         check(comparison.differingCommandFrames == 1)
         val firstDifference: CommandDifference = checkNotNull(comparison.firstDifference)
         check(firstDifference.timeMs == 400L)

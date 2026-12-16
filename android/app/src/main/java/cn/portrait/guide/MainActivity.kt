@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var speech: SpokenGuide
     private var reference: Reference? = null
     private var running: Boolean = false
+    internal val lastDisplayedFrameMs: Long? get() = latest?.started
     private var lastStats: Long = 0L
     private var latest: Observation? = null
     private var policy: GuidePolicy = GuidePolicy.FIXED
