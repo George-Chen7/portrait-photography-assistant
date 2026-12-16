@@ -14,14 +14,8 @@ private class PolicyRun(target: Features?, val policy: GuidePolicy) {
     private val guide: MotionGuidance = MotionGuidance(target, policy)
     private val metrics: ReplayMetrics = ReplayMetrics()
     private var latest: ReplayStats? = null
-    private var ready: Boolean = false
-    private var transitions: Int = 0
-
     fun accept(frame: RecordedFrame, features: PoseFeatures) {
         val output: GuideOutput = guide.update(frame.pose, features)
-        val nowReady: Boolean = output.state == GuideState.READY
-        if (ready != nowReady) transitions++
-        ready = nowReady
         latest = metrics.add(frame, features, output)
     }
 
@@ -34,7 +28,7 @@ private class PolicyRun(target: Features?, val policy: GuidePolicy) {
             .put("parameters", GuideParameters.VERSION).put("frames", stats.frames)
             .put("duration_ms", stats.durationMs).put("commands", stats.commands)
             .put("repeats", stats.repeats).put("reversals", stats.reversals)
-            .put("ready_entries", stats.readyEntries).put("ready_transitions", transitions)
+            .put("ready_entries", stats.readyEntries).put("ready_transitions", stats.readyTransitions)
             .put("first_ready_ms", stats.firstReadyMs ?: JSONObject.NULL)
             .put("unobservable_fraction", (stats.frames - stats.valid).toDouble() / stats.frames)
             .put("inference_samples", costs.size)
@@ -43,10 +37,6 @@ private class PolicyRun(target: Features?, val policy: GuidePolicy) {
             .put("inference_p95_ms", percentile(costs, 95) ?: JSONObject.NULL)
     }
 }
-
-/** Nearest rank of recorded inference costs, excluding frames without a measurement. */
-private fun percentile(sorted: List<Long>, percent: Int): Long? =
-    if (sorted.isEmpty()) null else sorted[(sorted.size * percent - 1) / 100]
 
 private fun evaluate(reader: PoseRecordReader): List<JSONObject> {
     val runs: List<PolicyRun> = GuidePolicy.entries.map { PolicyRun(reader.header.target, it) }

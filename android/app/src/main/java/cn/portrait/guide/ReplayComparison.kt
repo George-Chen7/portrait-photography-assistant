@@ -8,6 +8,9 @@ internal data class CommandDifference(val timeMs: Long, val frames: List<PolicyF
 internal data class ReplayComparison(
     val header: RecordHeader,
     val results: Map<GuidePolicy, ReplayStats>,
+    val inferenceSamples: Int,
+    val medianMs: Long?,
+    val p95Ms: Long?,
     val differingCommandFrames: Int,
     val firstDifference: CommandDifference?
 ) {
@@ -22,7 +25,8 @@ internal data class ReplayComparison(
         appendLine()
         for ((policy: GuidePolicy, stats: ReplayStats) in results) {
             appendLine(policy.label)
-            appendLine("发布 ${stats.commands} · 重复 ${stats.repeats} · 反向 ${stats.reversals} · 可拍 ${stats.readyEntries}")
+            appendLine("发布 ${stats.commands} · 重复 ${stats.repeats} · 反向 ${stats.reversals} · 进入可拍 ${stats.readyEntries}")
+            appendLine("退出可拍 ${stats.readyTransitions - stats.readyEntries}")
             stats.firstReadyMs?.let { appendLine("首次可拍 ${seconds(it)}") }
         }
         appendLine()
@@ -49,8 +53,14 @@ internal fun compareRecording(reader: PoseRecordReader, shouldStop: () -> Boolea
     var results: Map<GuidePolicy, ReplayStats> = emptyMap()
     var first: CommandDifference? = null
     var differing: Int = 0
+    val costs: MutableList<Long> = mutableListOf()
     while (!shouldStop()) {
-        val frame: RecordedFrame = reader.next() ?: return ReplayComparison(reader.header, results, differing, first)
+        val frame: RecordedFrame = reader.next() ?: run {
+            costs.sort()
+            return ReplayComparison(reader.header, results, costs.size, percentile(costs, 50),
+                percentile(costs, 95), differing, first)
+        }
+        frame.inferenceMs?.let { costs.add(it) }
         val features: PoseFeatures = extractPoseFeatures(frame.pose)
         val policies: List<PolicyFrame> = guides.map { (policy, guide) -> PolicyFrame(policy, guide.update(frame.pose, features)) }
         results = policies.associate { (policy, output) -> policy to metrics.getValue(policy).add(frame, features, output) }
