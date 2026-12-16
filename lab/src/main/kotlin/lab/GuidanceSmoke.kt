@@ -5,9 +5,9 @@ import java.nio.file.Files
 import kotlin.math.abs
 import org.json.JSONObject
 
-private val target: Features = Features(Offset2(0.2f, 0.1f), Offset2(0.40f, -0.35f), Offset2(-0.1f, -0.6f))
+internal val target: Features = Features(Offset2(0.2f, 0.1f), Offset2(0.40f, -0.35f), Offset2(-0.1f, -0.6f))
 
-private fun frame(
+internal fun frame(
     time: Long, wrist: Float, elbow: Float, wristConfidence: Float, width: Int, height: Int, scale: Float
 ): PoseFrame {
     val positions: Map<Int, Pair<Float, Float>> = mapOf(
