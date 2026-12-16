@@ -90,6 +90,7 @@ class PoseRecordSmoke : Instrumentation() {
         check(selected == listOf(PoseAction.WRIST, PoseAction.ELBOW, PoseAction.WRIST))
         val comparison: ReplayComparison = store.open(id).use { checkNotNull(compareRecording(it) { false }) }
         check(comparison.results == singleResults)
+        check("P50 12 ms · P95 12 ms" in comparison.describe())
         check(comparison.inferenceSamples == 12 && comparison.medianMs == 12L && comparison.p95Ms == 12L)
         check(comparison.differingCommandFrames == 1)
         val firstDifference: CommandDifference = checkNotNull(comparison.firstDifference)

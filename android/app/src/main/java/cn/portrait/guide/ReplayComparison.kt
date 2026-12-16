@@ -22,6 +22,12 @@ internal data class ReplayComparison(
         if (header.target == null) appendLine("这份记录未设置参考动作，三种策略均没有指导目标。")
         val input: ReplayStats = results.getValue(GuidePolicy.FIXED)
         appendLine("${seconds(input.durationMs)} · ${input.frames} 帧 · 三项可观测 ${input.valid} 帧")
+        val rate: String = String.format(Locale.ROOT, "%.1f%%", 100.0 * input.valid / input.frames)
+        appendLine("三项可观测占比 $rate")
+        input.fps?.let { appendLine(String.format(Locale.ROOT, "平均分析帧率 %.1f FPS", it)) }
+        if (inferenceSamples > 0) {
+            appendLine("推理耗时（${inferenceSamples} 帧）P50 $medianMs ms · P95 $p95Ms ms")
+        }
         appendLine()
         for ((policy: GuidePolicy, stats: ReplayStats) in results) {
             appendLine(policy.label)
