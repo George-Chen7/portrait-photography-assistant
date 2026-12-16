@@ -17,6 +17,7 @@ class PoseRecordSmoke : Instrumentation() {
     }
 
     override fun onStart() {
+        runCameraSmoke()
         val directory: File = Files.createTempDirectory(targetContext.cacheDir.toPath(), "recording-smoke-").toFile()
         try {
             runRecordingSmoke(directory)
@@ -31,7 +32,7 @@ class PoseRecordSmoke : Instrumentation() {
             check(features.torsoTiltDegrees != null)
         }
         finish(Activity.RESULT_OK, Bundle().apply {
-            putString("result", "PASS disk round-trip, single and comparative replay, invalid/empty/truncated/version; original reference verified=$verifyReference")
+            putString("result", "PASS camera crop/rotation/mirror, disk round-trip, single and comparative replay, invalid/empty/truncated/version; original reference verified=$verifyReference")
         })
     }
 
