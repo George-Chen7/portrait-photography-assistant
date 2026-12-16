@@ -1,6 +1,9 @@
 package cn.portrait.guide
 
+import java.io.File
+import java.nio.file.Files
 import kotlin.math.abs
+import org.json.JSONObject
 
 private val target: Features = Features(Offset2(0.2f, 0.1f), Offset2(0.40f, -0.35f), Offset2(-0.1f, -0.6f))
 
@@ -109,7 +112,34 @@ private fun verifyConfirmationAfterSuppression() {
     }
 }
 
+private fun verifyBatch() {
+    val directory: File = Files.createTempDirectory(File("build").toPath(), "batch-").toFile()
+    val store: PoseRecordStore = PoseRecordStore(directory)
+    for (interval: Long in listOf(50L, 100L, 200L, 400L)) {
+        val writer: PoseRecordWriter = store.start(GuidePolicy.FIXED, target)
+        val guide: MotionGuidance = MotionGuidance(target, GuidePolicy.FIXED)
+        for (ms: Long in 0L..4800L step interval) {
+            val confidence: Float = if (ms == 2400L) 0.1f else 0.96f
+            val wrist: Float = if (ms < 800L || ms >= 4400L) -0.4f else 0.2f
+            val sample: PoseFrame = frame(ms, wrist, 0.4f, confidence, 800, 800, 1f)
+            writer.append(sample, null, guide.update(sample, extractPoseFeatures(sample)))
+        }
+        check(writer.finish() == (4800L / interval + 1).toInt())
+    }
+    val rows: List<JSONObject> = batchReports(directory)
+    check(rows.size == 4 * GuidePolicy.entries.size)
+    for (row: JSONObject in rows) {
+        val count: Int = row.getInt("frames")
+        check(row.getLong("first_ready_ms") == if (count == 13) 2000L else 1600L) { row }
+        check(row.getInt("ready_entries") == 2 && row.getInt("ready_transitions") == 4) { row }
+        check(row.getDouble("unobservable_fraction") == 1.0 / count)
+        check(row.isNull("inference_p95_ms"))
+    }
+    println("PASS batch: 4 synthetic recordings x 3 policies, 50/100/200/400ms, occlusion and recovery. Inputs: $directory")
+}
+
 fun main() {
+    verifyBatch()
     check(armReferenceProblem(target) == null)
     check(armReferenceProblem(target.copy(wrist = Offset2(0.7f, 0.1f))) == "右手需要放在腰侧")
     check(armReferenceProblem(target.copy(elbow = Offset2(0.05f, -0.35f))) == "右肘需要向外打开")
