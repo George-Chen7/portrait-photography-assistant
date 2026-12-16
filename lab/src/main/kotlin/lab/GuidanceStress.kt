@@ -77,10 +77,11 @@ private fun compareMovement(policy: GuidePolicy) {
     println("$policy motionFrames=5000 commands=$published checking=$checks")
 }
 
-/** Report discrepancies without encoding an observed defect as expected behavior. */
+/** A zero displayed percentage need not mean the pose has just been acquired. */
 private fun auditLimits(policy: GuidePolicy) {
     val guide: MotionGuidance = MotionGuidance(target, policy)
     val last: GuideOutput = listOf(0L, 1L, 401L, 800L).map { observe(guide, it, 0.2f, 1f) }.last()
+    check(last.state == GuideState.READY && last.holdPercent == 100) { last }
     println("$policy fourFramesAt0_1_401_800=${last.state} hold=${last.holdPercent}")
     val sample: PoseFrame = frame(0, 0.2f, 0.4f, 1f, 800, 800, 1f)
     val base: PoseFeatures = extractPoseFeatures(sample)
@@ -91,9 +92,14 @@ private fun auditLimits(policy: GuidePolicy) {
             val edge: Float = goal.elbow.out + sign * ArmRules.ELBOW_OUT_TOLERANCE
             val features: PoseFeatures = base.copy(rightElbow = Reliable(Offset2(edge, -0.35f), 1f))
             val result: GuideOutput = MotionGuidance(goal, policy).update(sample, features)
-            if (result.state == GuideState.HOLDING && result.differences.any { it.satisfied == false }) conflicts++
+            if (result.state != GuideState.HOLDING || result.differences.any { it.satisfied != true }) conflicts++
+            val beyond: Float = if (sign < 0) Math.nextDown(edge) else Math.nextUp(edge)
+            val invalid: PoseFeatures = base.copy(rightElbow = Reliable(Offset2(beyond, -0.35f), 1f))
+            val outside: GuideOutput = MotionGuidance(goal, policy).update(sample, invalid)
+            check(outside.selected?.action == PoseAction.ELBOW && outside.selected.satisfied == false) { outside }
         }
     }
+    check(conflicts == 0) { "$policy edge discrepancies=$conflicts" }
     println("$policy elbowToleranceEdges=140 holdingWithUnsatisfiedAction=$conflicts")
 }
 

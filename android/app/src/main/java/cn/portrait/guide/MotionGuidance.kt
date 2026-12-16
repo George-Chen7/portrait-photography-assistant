@@ -24,7 +24,7 @@ internal enum class GuideState(val label: String) {
 }
 
 internal object GuideParameters {
-    const val VERSION: String = "arm-20261214-v2"
+    const val VERSION: String = "arm-20261216-v3"
     // Sample at most once per 50 ms. Compare medians in two halves of the time window.
     const val WINDOW_MS: Long = 700L
     const val SAMPLE_INTERVAL_MS: Long = 50L
@@ -102,7 +102,10 @@ private fun difference(action: PoseAction, sample: Reliable<Offset2>?, goal: Off
                 (!aboveHip && abs(dx) >= abs(dy))
         }
     }
-    val satisfied: Boolean = normalized <= 1f
+    val satisfied: Boolean = when (action) {
+        PoseAction.ELBOW -> elbowCorrection(current, goal) == null
+        else -> normalized <= 1f
+    }
     val direction: Movement? = when {
         satisfied -> null
         lateral && dx > 0f -> Movement.PERSON_RIGHT
@@ -172,7 +175,6 @@ internal class MotionGuidance(private val goal: Features?, private val policy: G
     private var lastIssued: Long? = null
     private val issuedDirections: MutableMap<PoseAction, Movement> = mutableMapOf()
     private var issued: GuideCommand? = null
-    private var holdFrames: Int = 0
 
     fun update(frame: PoseFrame, features: PoseFeatures): GuideOutput {
         val target: Features = goal ?: return status(GuideState.NO_TARGET, "点击左上角选择右手扶腰参考图", emptyList())
@@ -190,19 +192,18 @@ internal class MotionGuidance(private val goal: Features?, private val policy: G
             return status(state, features.problem.message, candidates)
         }
 
-        val legacy: Step = checkNotNull(baseline).update(features.armMeasurement(), now)
+        val tracker: Guidance = checkNotNull(baseline)
+        val legacy: Step = tracker.update(features.armMeasurement(), now)
         val trends: Map<PoseAction, MotionTrend> = candidates.associate { it.action to windows.getValue(it.action).observe(it, now) }
         if (legacy.done == 3) {
-            holdFrames = if (legacy.hold == 0) 1 else holdFrames + 1
             clearSelection()
-            val percent: Int = if (holdFrames >= GuideParameters.MIN_HOLD_FRAMES) legacy.hold else minOf(99, legacy.hold)
+            val percent: Int = if (tracker.holdFrames >= GuideParameters.MIN_HOLD_FRAMES) legacy.hold else minOf(99, legacy.hold)
             val ready: Boolean = percent == 100
             return GuideOutput(
                 if (ready) GuideState.READY else GuideState.HOLDING, if (ready) READY_MESSAGE else "保持当前动作",
                 percent, candidates, null, MotionTrend.REACHED, null
             )
         }
-        holdFrames = 0
 
         val pending: List<ActionDifference> = candidates.filter { it.satisfied == false }
         val chosen: ActionDifference? = when (policy) {
@@ -284,7 +285,6 @@ internal class MotionGuidance(private val goal: Features?, private val policy: G
 
     private fun resetObservation() {
         baseline = goal?.let(::Guidance)
-        holdFrames = 0
         windows.values.forEach(MotionWindow::reset)
         clearSelection()
     }
