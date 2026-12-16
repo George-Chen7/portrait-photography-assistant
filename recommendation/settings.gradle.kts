@@ -9,4 +9,3 @@ pluginManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = "recommendation"
-
