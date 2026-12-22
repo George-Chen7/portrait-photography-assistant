@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="20dp" android:paddingTop="8dp"
+    android:paddingEnd="20dp" android:paddingBottom="12dp">
+
+    <CheckBox android:id="@+id/developer_stats"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:text="@string/show_live_stats" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:labelFor="@id/developer_policy" android:text="@string/experiment_policy"
+        android:paddingTop="8dp" />
+
+    <Spinner android:id="@+id/developer_policy"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:spinnerMode="dropdown" />
+
+    <Button android:id="@+id/developer_record"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:text="@string/start_pose_record" />
+
+    <Button android:id="@+id/developer_history"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:text="@string/open_pose_records" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/pose_record_privacy" android:paddingTop="8dp" />
+</LinearLayout>

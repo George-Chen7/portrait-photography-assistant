@@ -34,6 +34,17 @@ keystore.properties
 .externalNativeBuild/
 *.apk
 *.aab
+*.iml
+captures/
+
+# Personal thesis source materials
+/docs/20261029毕设计划提纲/
+/docs/20261103任务书/
+/docs/20261110开题报告/
 
 # Local participant recordings and identity mappings
 /experiments/private/
+
+# IDE copies of JVM source sets
+/lab/bin/
+/recommendation/bin/

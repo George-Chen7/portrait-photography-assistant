@@ -8,7 +8,7 @@
         <Button android:id="@+id/bones" style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="骨架 ✓" />
         <Button android:id="@+id/debug" style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="数据" />
+            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="@string/developer_tools" />
         <Button android:id="@+id/sound" style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="语音" />
     </LinearLayout>
@@ -23,19 +23,31 @@
             android:layout_margin="14dp" />
         <TextView android:id="@+id/stats" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="top|end" android:layout_margin="14dp" android:padding="12dp"
-            android:background="#D9101517" android:textColor="#F5FFFD" android:visibility="gone" android:textSize="13sp" />
+            android:maxWidth="232dp" android:background="#D9101517"
+            android:textColor="#F5FFFD" android:visibility="gone" android:textSize="12sp" />
         <TextView android:id="@+id/hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal" android:layout_margin="18dp"
             android:paddingHorizontal="18dp" android:paddingVertical="12dp"
             android:background="@drawable/prompt" android:text="正在启动相机"
             android:textColor="#ABFFDA" android:textSize="17sp" />
+        <TextView android:id="@+id/recording_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="84dp"
+            android:paddingHorizontal="12dp" android:paddingVertical="6dp" android:background="@drawable/prompt"
+            android:textColor="#FFB4A3" android:text="@string/recording_pose" android:visibility="gone" />
     </FrameLayout>
+    <ProgressBar android:id="@+id/stability" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="6dp"
+        android:layout_marginHorizontal="24dp" android:visibility="invisible"
+        android:progressTint="#ABFFDA" android:progressBackgroundTint="#334842"
+        android:importantForAccessibility="no" android:max="100" />
     <TextView android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="36dp"
         android:textColor="#ABFFDA" android:textSize="14sp" android:gravity="center" />
-    <RelativeLayout android:layout_width="match_parent" android:layout_height="94dp">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="94dp" android:gravity="center_vertical">
         <Button android:id="@+id/shutter" android:layout_width="76dp" android:layout_height="76dp"
             android:layout_centerInParent="true" android:background="@drawable/shutter"
             android:contentDescription="拍照" android:enabled="false" />
+        <ProgressBar android:id="@+id/saving_photo" android:layout_width="32dp" android:layout_height="32dp"
+            android:layout_centerInParent="true" android:importantForAccessibility="no" android:visibility="gone" />
         <Button android:id="@+id/photo" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_centerVertical="true" android:layout_alignParentStart="true" android:layout_marginStart="12dp"
             style="?android:attr/borderlessButtonStyle" android:text="查看照片" android:enabled="false" />

@@ -111,8 +111,7 @@ fun main(args: Array<String>) {
     val ref: Frame = parse(lines[1], 2)
     val target: Pose = requireNotNull(coordinates(ref)) { "目标必须正面且八点可见" }
     val proto: Features = checkNotNull(measure(ref.points, ref.aspect).pose)
-    val android: Guidance? = if (proto.wrist.up in -0.15f..0.6f && proto.wrist.out in -0.35f..0.55f &&
-        proto.elbow.out > 0.1f && proto.left.up < 0f) Guidance(proto) else null
+    val android: Guidance? = if (armReferenceProblem(proto) == null) Guidance(proto) else null
     val frames: List<Frame> = lines.drop(2).mapIndexed { i, s -> parse(s, i + 3) }
     val labelled: Boolean = frames.first().label != "?"
     frames.forEachIndexed { i, f ->

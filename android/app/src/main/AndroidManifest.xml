@@ -3,7 +3,10 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-feature android:name="android.hardware.camera" android:required="true" />
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-    <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="智能摄影助手" android:allowBackup="false">
+    <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="智能摄影助手"
+        android:allowBackup="false" android:dataExtractionRules="@xml/privacy"
+        android:supportsRtl="true">
+        <activity android:name=".ReplayActivity" android:screenOrientation="portrait" android:exported="false" />
         <activity android:name=".MainActivity" android:screenOrientation="portrait" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

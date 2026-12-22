@@ -1,6 +1,6 @@
 # ADR-002 固定机位选姿与端侧逐步指导
 
-创建日期：2026-11-10。当前状态：风格入口已由 [ADR-003](ADR-003-scene-style.md) 替换，其余架构规划继续有效，尚未实现或验证。关联记录：[ADR-001](ADR-001-guidance-computation-boundary.md)。
+创建日期为 2026-11-10。风格入口已由 [ADR-003](ADR-003-scene-style.md) 替换。端侧单姿势指导已实现原型，库内推荐和真机流程待验证。计算边界与回放分别见 [ADR-001](ADR-001-guidance-computation-boundary.md) 和 [ADR-005](ADR-005-pose-replay.md)。
 
 ## 决策背景与问题
 

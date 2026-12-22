@@ -1,0 +1,10 @@
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="pose-recordings/" />
+        <exclude domain="file" path="target.png" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="pose-recordings/" />
+        <exclude domain="file" path="target.png" />
+    </device-transfer>
+</data-extraction-rules>

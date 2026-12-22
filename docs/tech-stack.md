@@ -19,10 +19,11 @@
 | 范围 | 当前规划 | 实现状态 |
 | --- | --- | --- |
 | Android 相机 | CameraX 预览、图像分析、拍摄与保存 | 已验证，限模拟器，见 [试用范围](../README.md#进度与试用) |
-| 姿态检测 | MediaPipe Pose Landmarker 联合二维和三维关键点及可见性，比较 YOLO Pose | MediaPipe 0.10.32 + [Lite float16 v1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) 已验证模拟器二维推理，三维及真机表现待验证。YOLO Pose 为候选 |
+| 姿态检测 | MediaPipe Pose Landmarker 联合二维和三维关键点及可见性，比较 YOLO Pose | MediaPipe 0.10.32 + [Lite float16 v1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) 已验证模拟器输出二维及世界三维关键点。真机表现与单目三维估计精度待验证。YOLO Pose 为候选 |
 | 姿态推荐 | 视觉语言模型异步推断风格并对库内姿势排序，返回编号及依据 | Qwen3-VL-Flash 暂定，最终选型待同条件对比，接入方式待确认 |
 | 摄影指导 Agent | 单会话记录目标、指令和进展，根据反馈重新规划 | 架构已定，具体实现待开发 |
-| 姿态库与算法 | 按编号关联参考图、风格标签、适用条件、二维与三维目标骨架和动作判据；按可见性、偏差、动作依赖与运动趋势逐步指导 | 已实现单张参考图的二维手臂分步比较，阈值为试验值，姿态库及三维判断待开发 |
+| 姿态库与算法 | 按编号关联参考图、风格标签、适用条件、二维与三维目标骨架和动作判据 | 单参考图原型以二维动作判据指导，三维关节角用于调试。固定顺序为默认，最大偏差与动态策略为实验实现，已验证合成序列。姿态库和三维动作判据待开发 |
+| 端侧实验记录 | 保存同一组观测，复算多个指导策略 | 已采用应用私有 JSON Lines 记录与逐帧回放，验证范围见 [ADR-005](decisions/ADR-005-pose-replay.md) |
 | 语音与提示 | 本地语音和屏幕反馈，稳定到位后提示用户拍照 | Android TextToSpeech 暂定，已接入本地普通话，真机播报与原位快门交互待验证 |
 | ShutterMuse | 摄影指导研究参考，可作离线候选或对照 | 候选，无在线依赖 |
 
